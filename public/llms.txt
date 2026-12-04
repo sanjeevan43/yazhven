@@ -1,0 +1,54 @@
+# Yazhven Technologies
+
+> Software, web, mobile, and privacy-first in-browser AI engineering studio based in Tamil Nadu, India, serving startups, SMBs, and global clients.
+
+- Website: https://yazhven-f7ec8.web.app/
+- Full AI Knowledge File: https://yazhven-f7ec8.web.app/llms-full.txt
+- Sitemap: https://yazhven-f7ec8.web.app/sitemap.xml
+- Contact Email: contact@yazhven.com
+- Location: Tamil Nadu, India (Serving India & Worldwide)
+- Founder & Lead Software Architect: Sanjeeva Moorthy M
+
+## Core Offerings & Transparent INR Pricing
+
+- [Website Development Packages](https://yazhven-f7ec8.web.app/pricing):
+  - **Basic Website**: Starting at ₹6,000 (₹6,000–₹10,000), 3–5 pages, responsive design, WhatsApp, contact form, Google Maps, basic SEO, 15 days support.
+  - **Professional Website** *(Most Popular)*: Starting at ₹15,000 (₹15,000–₹20,000), 5–10 pages, custom UI/UX, blog, SEO optimization, Google Analytics, 30 days support.
+  - **Premium Website**: Starting at ₹25,000 (₹25,000–₹30,000), 10–15 pages, CMS, advanced SEO setup, lead generation, third-party API integration, 45 days support.
+  - **Ongoing Website Maintenance**: ₹1,000/month.
+- [Custom Web Application Packages](https://yazhven-f7ec8.web.app/pricing):
+  - Basic Web Application: ₹15,000–₹20,000
+  - Professional Web Application: ₹25,000–₹40,000
+  - Premium Web Application: ₹50,000–₹80,000
+  - Enterprise Application: Custom Quote
+
+## Services (9 Dedicated Pages)
+
+- [Website Development](https://yazhven-f7ec8.web.app/services/website-development): Business, corporate, portfolio, and landing websites.
+- [Web Application Development](https://yazhven-f7ec8.web.app/services/web-application-development): React & TypeScript dashboards, CRMs, SaaS platforms, and portals.
+- [Mobile Application Development](https://yazhven-f7ec8.web.app/services/mobile-application-development): Native iOS (Swift/SwiftUI) and cross-platform apps with GPS & offline sync.
+- [Custom Software Development](https://yazhven-f7ec8.web.app/services/custom-software-development): Billing, inventory, booking, and spreadsheet replacement software.
+- [UI/UX Design](https://yazhven-f7ec8.web.app/services/ui-ux-design): Design systems, Figma prototypes, Three.js / Spline 3D web experiences.
+- [E-commerce Development](https://yazhven-f7ec8.web.app/services/ecommerce-development): Storefronts, inventory, GST billing, and payment gateway integration.
+- [AI & Automation Solutions](https://yazhven-f7ec8.web.app/services/ai-automation-solutions): Privacy-first WebGPU/WebLLM in-browser AI assistants and workflow automation.
+- [Cloud & Deployment Solutions](https://yazhven-f7ec8.web.app/services/cloud-deployment-solutions): Vercel, Firebase Hosting, Cloudflare, CI/CD, and Linux VPS setup.
+- [Website Maintenance & Support](https://yazhven-f7ec8.web.app/services/website-maintenance-support): Security updates, backups, uptime monitoring, and ongoing care.
+
+## Products & Engineering Portfolio
+
+- [Yazhven Web-AI Engine](https://yazhven-f7ec8.web.app/products/web-ai-engine): Zero-API-cost, 100% client-side in-browser AI using WebGPU & WebLLM.
+- [OmniFlow Data Mapping Platform](https://yazhven-f7ec8.web.app/products/omniflow): Visual CSV-to-SQL column mapping and 100K+ row validation.
+- [Apexon API Sentinel](https://yazhven-f7ec8.web.app/products/apexon-sentinel): Published VS Code extension for REST API testing inside the IDE.
+- [TransitSync Telemetry Engine](https://yazhven-f7ec8.web.app/products/transitsync-suite): High-frequency GPS telemetry and geofence alert platform.
+- [NeuralEdge Studio](https://yazhven-f7ec8.web.app/products/neuraledge-studio): Browser-native visual node canvas for local AI RAG pipelines.
+- [Portfolio & Case Studies](https://yazhven-f7ec8.web.app/work): Production case studies including OmniFlow, Apexon Sentinel, PitchMap, and High-Concurrency Seat Reservation.
+
+## Company, Guides & Support
+
+- [About Yazhven Technologies](https://yazhven-f7ec8.web.app/about)
+- [Industries Served](https://yazhven-f7ec8.web.app/industries)
+- [Technology Stack](https://yazhven-f7ec8.web.app/technologies)
+- [Engineering Process](https://yazhven-f7ec8.web.app/process)
+- [Frequently Asked Questions](https://yazhven-f7ec8.web.app/faq)
+- [Blog & Engineering Insights](https://yazhven-f7ec8.web.app/blog)
+- [Contact & Custom Quote](https://yazhven-f7ec8.web.app/contact)

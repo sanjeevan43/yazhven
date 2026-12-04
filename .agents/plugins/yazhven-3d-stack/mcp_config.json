@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "google-stitch": {
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "@_davideast/stitch-mcp",
+        "proxy"
+      ]
+    },
+    "spline-mcp": {
+      "url": "https://mcp.spline.design/mcp"
+    }
+  }
+}
+

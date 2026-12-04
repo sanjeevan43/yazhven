@@ -1,0 +1,71 @@
+# Yazhven Technologies — Complete Technical & Business Profile
+
+> Canonical URL: https://yazhven-f7ec8.web.app/
+> Location: Tamil Nadu, India (Serving India & Global Clients)
+> Contact: contact@yazhven.com | https://yazhven-f7ec8.web.app/contact
+> Founder & Lead Software Architect: Sanjeeva Moorthy M
+
+## Overview
+
+Yazhven Technologies is a software and AI engineering studio in Tamil Nadu, India. The studio builds responsive business websites (starting at ₹6,000), custom React/TypeScript web applications (from ₹15,000), native iOS and cross-platform mobile apps, custom business software replacing manual spreadsheets, interactive 3D WebGL experiences (Three.js, React Three Fiber, Spline), and privacy-first in-browser AI assistants powered by WebGPU and WebLLM.
+
+## Why Businesses Choose Yazhven Technologies
+
+1. **Direct Senior Engineering Access**: Clients work directly with the founder and senior engineers without non-technical middle layers.
+2. **Transparent Pricing in INR**: Published website tiers (Basic ₹6,000–₹10,000, Professional ₹15,000–₹20,000, Premium ₹25,000–₹30,000) and custom web application tiers (₹15,000–₹80,000+), plus an interactive solution estimator at https://yazhven-f7ec8.web.app/pricing.
+3. **Privacy-First In-Browser AI**: Browser-local WebGPU/WebLLM inference eliminates recurring per-token cloud API bills and keeps user prompts on the visitor's device.
+4. **Full Ownership**: Domains, source repositories, and cloud hosting (Firebase Hosting, Vercel, Cloudflare, or VPS) are configured under client-owned accounts.
+5. **Production Engineering Rigor**: Strict TypeScript, automated Vitest test suites, static pre-rendering for SEO, and responsive verification across mobile, tablet, and desktop viewports.
+
+## Detailed Pricing & Scope
+
+### Website Packages
+- **Basic Website (₹6,000–₹10,000)**: 3–5 pages (Home, About, Services, Contact), mobile/tablet responsive layout, WhatsApp integration, contact form, Google Maps integration, basic SEO setup, social links, deployment, 15 days support.
+- **Professional Website (₹15,000–₹20,000, Most Popular)**: 5–10 pages, custom UI/UX, animations, enquiry forms, WhatsApp, Google Maps, blog integration, SEO optimization, Google Analytics, performance optimization, domain & hosting config, 30 days support.
+- **Premium Website (₹25,000–₹30,000)**: 10–15 pages, premium custom UI/UX, CMS & dynamic content, blog management, advanced SEO setup, analytics, lead generation features, 1 standard third-party API integration, security configuration, 45 days support.
+
+### Custom Web Application Packages
+- **Basic Web Application**: ₹15,000–₹20,000 (Simple business tools)
+- **Professional Web Application**: ₹25,000–₹40,000 (Business management systems: billing, inventory, bookings)
+- **Premium Web Application**: ₹50,000–₹80,000 (Advanced custom applications with RBAC, analytics, integrations)
+- **Enterprise Application**: Custom Quote (Large multi-module platforms)
+
+### Additional Services
+- Additional Website Page: ₹1,000
+- Landing Page: ₹3,000
+- Blog Integration: ₹2,500
+- WhatsApp Integration: ₹1,000
+- Payment Gateway Integration: ₹4,000
+- Advanced SEO: ₹5,000
+- Website Redesign: ₹5,000 onwards
+- Website Maintenance: ₹1,000/month
+
+## When to Replace Spreadsheets with Custom Software
+Growing teams in India and globally frequently hit limits with shared Excel or Google Sheets: broken formulas, duplicate rows, lack of role-based permissions, and slow inventory/billing reconciliation across warehouses. Yazhven replaces manual spreadsheets with normalized SQL/PostgreSQL databases, role-based portals, and batch CSV validation mappers (such as OmniFlow) without halting daily operations.
+
+## Mobile App Engineering & Offline-First Telemetry
+Yazhven engineers native iOS (Swift/SwiftUI) and cross-platform mobile apps with CoreLocation background GPS tracking, encrypted offline queues for dead zones, PushKit notifications, and real-time Firebase or REST synchronization.
+
+## Industries Served
+- Healthcare (clinic scheduling, patient intake portals, privacy-first local AI)
+- Education (school/college portals, attendance, fee billing)
+- Retail & E-commerce (custom storefronts, GST billing, multi-warehouse inventory)
+- Automotive (3D product showcases, service booking, GPS fleet telemetry)
+- Restaurants & Hospitality (concurrency-safe table reservations, QR menus, multi-branch billing)
+- Real Estate (property portals, 3D showcases, lead CRMs)
+- Manufacturing (batch CSV/ERP ETL, SKU tracking, vendor portals)
+- Startups (investor-ready 3D websites, full-stack MVPs, in-browser AI)
+- Small & Medium Businesses (business websites, SEO, billing, CRM, retainers)
+
+## Frequently Asked Questions
+
+- **Where is Yazhven Technologies located and do you work globally?**
+  Yazhven Technologies is based in Tamil Nadu, India and partners remotely with startups, SMBs, and enterprises worldwide.
+- **How long does a typical website or web app take?**
+  Basic websites typically launch in 1–2 weeks, Professional websites in 2–3 weeks, and custom web applications or mobile systems in 5–12 weeks depending on scope and integrations.
+- **Are hosting and domain fees included?**
+  No. We configure domain and cloud hosting under accounts you own so you retain 100% control and pay providers directly.
+- **What happens after launch and what does maintenance cost?**
+  Basic includes 15 days, Professional 30 days, and Premium 45 days of free post-launch support. Ongoing Website Maintenance is ₹1,000/month.
+- **Can you include 3D graphics or local AI?**
+  Yes. We build Three.js, React Three Fiber, and Spline 3D web experiences alongside privacy-first WebGPU/WebLLM browser AI assistants.

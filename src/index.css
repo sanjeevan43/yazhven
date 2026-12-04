@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-violet: #7C3AED;
+    --brand-magenta: #8B5CF6;
+    --brand-cyan: #38BDF8;
+    --brand-sky: #0EA5E9;
+    --brand-bg: #FFFFFF;
+    --brand-bg-alt: #F8FAFF;
+    --brand-surface: #F5F3FF;
+    --brand-text: #0F172A;
+    --brand-muted: #475569;
+    --brand-plum: #1E1B4B;
+    --brand-border: #E2E8F0;
+    --video-bg-rgb: 15, 23, 42;
+    --video-accent-rgb: 56, 189, 248;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: #FFFFFF;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  /* Architectural thin scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #F8FAFF;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #7C3AED;
+  }
+}
+
+@layer utilities {
+  /* Clean agency surface card */
+  .studio-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .studio-card:hover {
+    border-color: rgba(124, 58, 237, 0.45);
+    box-shadow: 0 12px 32px -4px rgba(14, 165, 233, 0.12);
+  }
+
+  .studio-nav {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .highlight-violet {
+    color: #7C3AED;
+  }
+
+  .highlight-magenta {
+    color: #8B5CF6;
+  }
+
+  .highlight-cyan {
+    color: #0EA5E9;
+  }
+
+  .studio-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .studio-grid-mask {
+    mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 80%);
+  }
+
+  .text-brand-gradient {
+    background: linear-gradient(135deg, #0EA5E9 0%, #6366F1 50%, #7C3AED 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Architectural corner cross markers */
+  .corner-mark-tl {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border-top: 1.5px solid #7F00FF;
+    border-left: 1.5px solid #7F00FF;
+  }
+
+  .corner-mark-tr {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 8px;
+    height: 8px;
+    border-top: 1.5px solid #7F00FF;
+    border-right: 1.5px solid #7F00FF;
+  }
+
+  .corner-mark-bl {
+    position: absolute;
+    bottom: -4px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border-bottom: 1.5px solid #7F00FF;
+    border-left: 1.5px solid #7F00FF;
+  }
+
+  .corner-mark-br {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 8px;
+    height: 8px;
+    border-bottom: 1.5px solid #7F00FF;
+    border-right: 1.5px solid #7F00FF;
+  }
+
+  /* Full-viewport video hero layout specifications */
+  .hero-video-section {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 88px 24px;
+    background: transparent;
+  }
+
+  @media (min-width: 901px) {
+    .hero-video-section {
+      min-height: 100vh;
+      padding: 96px 32px;
+    }
+  }
+}
+
+

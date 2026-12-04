@@ -1,0 +1,17 @@
+export { AIEngineProvider, AIEngineContext } from './engine/AIEngineProvider';
+export type { AIEngineContextValue } from './engine/AIEngineProvider';
+export { useAIEngine } from './hooks/useAIEngine';
+export { FloatingAssistant } from './components/FloatingAssistant';
+export { EmbeddedAssistant } from './components/EmbeddedAssistant';
+export { ChatPanel } from './components/ChatPanel';
+export { AIButton } from './components/AIButton';
+export { AIMessage } from './components/AIMessage';
+export { AIInput } from './components/AIInput';
+export { AIModelLoader } from './components/AIModelLoader';
+export { AIError } from './components/AIError';
+export { AIWelcome } from './components/AIWelcome';
+export { yazhvenKnowledge, yalvenKnowledge } from './knowledge/yazhvenKnowledge';
+export { buildRelevantContext } from './engine/context';
+export { SYSTEM_PROMPT } from './engine/systemPrompt';
+export { AI_CONFIG, isMobileDevice } from './engine/model';
+export { supportsWebGPU, getOrInitWebLLMEngine, streamChatResponse, resetEngineState } from './engine/webllm';

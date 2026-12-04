@@ -1,0 +1,11 @@
+{
+  "name": "yazhven-3d-stack",
+  "displayName": "Yazhven 3D Portfolio Stack",
+  "description": "Connects Google Stitch MCP (layouts) and Spline MCP (3D scenes) for the Yazhven Technologies portfolio.",
+  "suggestedPrompts": [
+    "List my Google Stitch layouts and refine a Yazhven portfolio section",
+    "Inspect or update the Spline 3D scene for Yazhven Technologies",
+    "Preview Framer Motion scroll animations across the Yazhven portfolio"
+  ]
+}
+
