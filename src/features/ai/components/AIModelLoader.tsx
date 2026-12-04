@@ -28,7 +28,7 @@ export const AIModelLoader: React.FC<AIModelLoaderProps> = ({ state, progress })
       </div>
 
       <div className="space-y-1">
-        <h4 className="text-sm sm:text-base font-semibold text-[#251538] tracking-tight">
+        <p className="text-sm sm:text-base font-semibold text-[#251538] tracking-tight">
           {state === 'checking'
             ? 'Checking WebGPU & Local Model Cache...'
             : isCacheOrLocal
@@ -36,7 +36,7 @@ export const AIModelLoader: React.FC<AIModelLoaderProps> = ({ state, progress })
             : state === 'downloading'
             ? `Caching Local AI Model (${percentage}%)`
             : 'AI Assistant Ready'}
-        </h4>
+        </p>
         <p className="text-xs text-[#6E607D] max-w-xs mx-auto leading-relaxed">
           {progress.text || `Loading ${modelName} from local storage...`}
         </p>

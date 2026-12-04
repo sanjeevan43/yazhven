@@ -63,9 +63,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white tracking-tight">
+              <p className="text-sm font-bold text-white tracking-tight">
                 Yazhven AI Studio
-              </h3>
+              </p>
               <span className="text-[10px] font-mono font-semibold bg-white/20 text-white border border-white/25 px-2 py-0.5 rounded">
                 WebGPU Local
               </span>

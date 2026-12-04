@@ -21,9 +21,9 @@ export const AIWelcome: React.FC<AIWelcomeProps> = ({ onSelectSuggestion }) => {
       </div>
 
       <div className="space-y-1">
-        <h4 className="text-base font-semibold text-[#251538] tracking-tight">
+        <p className="text-base font-semibold text-[#251538] tracking-tight">
           Welcome to Yazhven AI Studio
-        </h4>
+        </p>
         <p className="text-xs text-[#6E607D] max-w-xs mx-auto leading-relaxed">
           Ask questions about Yazhven’s software development, mobile systems, in-browser AI, products, and engineering practices.
         </p>

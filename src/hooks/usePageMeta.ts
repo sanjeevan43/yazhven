@@ -24,8 +24,19 @@ export function setSsrMetaTarget(target: CapturedPageMeta | null) {
   ssrMetaTarget = target;
 }
 
+const BRAND_SUFFIX = ' | Yazhven Technologies';
+const MAX_TITLE_LENGTH = 60;
+
 export function formatSeoTitle(title: string): string {
-  return title.includes('Yazhven Technologies') ? title : `${title} | Yazhven Technologies`;
+  const clean = title.replace(/\s+/g, ' ').trim();
+  const candidate = clean.includes('Yazhven Technologies') ? clean : `${clean}${BRAND_SUFFIX}`;
+  if (candidate.length <= MAX_TITLE_LENGTH) return candidate;
+
+  const maxPrefix = MAX_TITLE_LENGTH - BRAND_SUFFIX.length;
+  const sliced = clean.slice(0, maxPrefix);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const shortened = (lastSpace > 18 ? sliced.slice(0, lastSpace) : sliced).replace(/[\s&–-]+$/, '');
+  return `${shortened}${BRAND_SUFFIX}`;
 }
 
 export function trimMetaDescription(text: string, maxLength = 140): string {

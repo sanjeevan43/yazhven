@@ -9,9 +9,11 @@ import { PricingPage } from '../pages/PricingPage';
 import { BlogPage } from '../pages/BlogPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { AboutPage } from '../pages/AboutPage';
+import { AssistantPage } from '../pages/AssistantPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { WorkPage } from '../pages/WorkPage';
-import { trimMetaDescription } from '../hooks/usePageMeta';
+import { projectsData } from '../data/projects';
+import { formatSeoTitle, trimMetaDescription } from '../hooks/usePageMeta';
 
 function assertNoHeadingSkips(container: HTMLElement) {
   const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
@@ -106,13 +108,25 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     expect(document.querySelector('script[data-page-schema="true"]')).toBeNull();
   });
 
-  it('trims meta descriptions within 140 characters and preserves sequential heading levels', () => {
+  it('trims meta descriptions within 140 characters, caps titles at 60 characters, and preserves sequential heading levels', () => {
     const longText =
       'Interactive geospatial platform for discovering local businesses and community storefronts across Tamil Nadu and India with real-time cloud sync and fast mobile search.';
     const trimmed = trimMetaDescription(longText);
     expect(trimmed.length).toBeLessThanOrEqual(140);
 
-    for (const ui of [<AboutPage />, <ProductsPage />, <WorkPage />, <PricingPage />]) {
+    for (const proj of projectsData) {
+      const seoTitle = formatSeoTitle(proj.title);
+      expect(seoTitle.length).toBeLessThanOrEqual(60);
+      expect(seoTitle).toContain('Yazhven Technologies');
+    }
+
+    for (const ui of [
+      <AboutPage />,
+      <AssistantPage />,
+      <ProductsPage />,
+      <WorkPage />,
+      <PricingPage />,
+    ]) {
       const { container, unmount } = render(
         <AIEngineProvider>
           <MemoryRouter>{ui}</MemoryRouter>

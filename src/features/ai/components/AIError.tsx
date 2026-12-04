@@ -16,11 +16,11 @@ export const AIError: React.FC<AIErrorProps> = ({ isWebGPUSupported, errorMessag
       </div>
 
       <div className="space-y-1.5">
-        <h4 className="text-sm sm:text-base font-semibold text-[#251538] tracking-tight">
+        <p className="text-sm sm:text-base font-semibold text-[#251538] tracking-tight">
           {!isWebGPUSupported
             ? 'WebGPU Not Available On This Browser'
             : 'AI Inference Initialization Notice'}
-        </h4>
+        </p>
         <p className="text-xs text-[#6E607D] max-w-xs mx-auto leading-relaxed">
           {!isWebGPUSupported
             ? 'Your current browser or hardware does not support WebGPU, which is required for 100% private in-browser AI processing.'

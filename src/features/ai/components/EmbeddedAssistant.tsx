@@ -57,7 +57,7 @@ export const EmbeddedAssistant: React.FC = () => {
           <div className="h-9 w-9 rounded-md bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] flex items-center justify-center text-white">
             <Cpu className="w-4 h-4" />
           </div>
-          <h4 className="text-sm font-bold text-slate-900">Active Model</h4>
+          <h2 className="text-sm font-bold text-slate-900">Active Model</h2>
           <p className="text-xs text-slate-600 leading-relaxed">
             {isMobile ? 'SmolLM2-135M (~40MB memory footprint for phones)' : 'Qwen2.5-0.5B-Instruct (High instruction adherence)'}
           </p>
@@ -67,7 +67,7 @@ export const EmbeddedAssistant: React.FC = () => {
           <div className="h-9 w-9 rounded-md bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600">
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <h4 className="text-sm font-bold text-slate-900">Client-Side Privacy</h4>
+          <h2 className="text-sm font-bold text-slate-900">Client-Side Privacy</h2>
           <p className="text-xs text-slate-600 leading-relaxed">
             Zero network requests containing user prompts. Complete data isolation on your local hardware.
           </p>
@@ -77,7 +77,7 @@ export const EmbeddedAssistant: React.FC = () => {
           <div className="h-9 w-9 rounded-md bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-700">
             <HardDrive className="w-4 h-4" />
           </div>
-          <h4 className="text-sm font-bold text-slate-900">IndexedDB Caching</h4>
+          <h2 className="text-sm font-bold text-slate-900">IndexedDB Caching</h2>
           <p className="text-xs text-slate-600 leading-relaxed">
             Model weights are stored securely in browser storage for instant reload on subsequent visits.
           </p>
@@ -87,7 +87,7 @@ export const EmbeddedAssistant: React.FC = () => {
           <div className="h-9 w-9 rounded-md bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] flex items-center justify-center text-white">
             <Zap className="w-4 h-4" />
           </div>
-          <h4 className="text-sm font-bold text-slate-900">Dynamic RAG Context</h4>
+          <h2 className="text-sm font-bold text-slate-900">Dynamic RAG Context</h2>
           <p className="text-xs text-slate-600 leading-relaxed">
             Queries retrieve curated facts directly from Yazhven’s structured company and technical knowledge bases.
           </p>
