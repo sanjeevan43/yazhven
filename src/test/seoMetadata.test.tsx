@@ -8,6 +8,20 @@ import { ServiceDetailPage } from '../pages/ServiceDetailPage';
 import { PricingPage } from '../pages/PricingPage';
 import { BlogPage } from '../pages/BlogPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { AboutPage } from '../pages/AboutPage';
+import { ProductsPage } from '../pages/ProductsPage';
+import { WorkPage } from '../pages/WorkPage';
+import { trimMetaDescription } from '../hooks/usePageMeta';
+
+function assertNoHeadingSkips(container: HTMLElement) {
+  const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
+  let prevLevel = 0;
+  for (const h of headings) {
+    const level = Number(h.tagName.slice(1));
+    expect(level).toBeLessThanOrEqual(prevLevel + 1);
+    prevLevel = level;
+  }
+}
 
 describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
   it('provides llms.txt, llms-full.txt, robots.txt with AI crawlers, and sitemap.xml with lastmod', () => {
@@ -90,5 +104,22 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     const robotsMeta = document.querySelector('meta[name="robots"]');
     expect(robotsMeta?.getAttribute('content')).toBe('noindex, nofollow');
     expect(document.querySelector('script[data-page-schema="true"]')).toBeNull();
+  });
+
+  it('trims meta descriptions within 140 characters and preserves sequential heading levels', () => {
+    const longText =
+      'Interactive geospatial platform for discovering local businesses and community storefronts across Tamil Nadu and India with real-time cloud sync and fast mobile search.';
+    const trimmed = trimMetaDescription(longText);
+    expect(trimmed.length).toBeLessThanOrEqual(140);
+
+    for (const ui of [<AboutPage />, <ProductsPage />, <WorkPage />, <PricingPage />]) {
+      const { container, unmount } = render(
+        <AIEngineProvider>
+          <MemoryRouter>{ui}</MemoryRouter>
+        </AIEngineProvider>,
+      );
+      assertNoHeadingSkips(container);
+      unmount();
+    }
   });
 });

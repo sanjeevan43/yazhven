@@ -53,7 +53,7 @@ export const AboutPage: React.FC = () => {
             <div className="h-10 w-10 rounded-md bg-[#1E1B4B] flex items-center justify-center text-[#38BDF8] shadow-xs">
               <Sparkles className="w-5 h-5" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900">Our Mission</h3>
+            <h2 className="text-xl font-bold text-slate-900">Our Mission</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               {yazhvenKnowledge.company.mission}
             </p>
@@ -63,7 +63,7 @@ export const AboutPage: React.FC = () => {
             <div className="h-10 w-10 rounded-md bg-[#1E1B4B] flex items-center justify-center text-[#38BDF8] shadow-xs">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900">Our Vision</h3>
+            <h2 className="text-xl font-bold text-slate-900">Our Vision</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               {yazhvenKnowledge.company.vision}
             </p>
@@ -121,7 +121,7 @@ export const AboutPage: React.FC = () => {
                 <div className="text-xs font-mono font-bold text-[#38BDF8] bg-[#1E1B4B] px-2.5 py-1 rounded-sm inline-block">
                   {step.step}
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">{step.title}</h4>
+                <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {step.description}
                 </p>
@@ -138,9 +138,9 @@ export const AboutPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="space-y-3">
-              <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
                 Frontend Ecosystem
-              </h4>
+              </h3>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 {yazhvenKnowledge.technologies.frontend.map((t, i) => (
                   <li key={i} className="flex items-center gap-2">
@@ -152,9 +152,9 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
                 Mobile Platforms
-              </h4>
+              </h3>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 {yazhvenKnowledge.technologies.mobile.map((t, i) => (
                   <li key={i} className="flex items-center gap-2">
@@ -166,9 +166,9 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
                 AI &amp; 3D Graphics
-              </h4>
+              </h3>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 {yazhvenKnowledge.technologies.aiAnd3D.map((t, i) => (
                   <li key={i} className="flex items-center gap-2">
@@ -180,9 +180,9 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
                 Backend &amp; Cloud
-              </h4>
+              </h3>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 {yazhvenKnowledge.technologies.backendAndCloud.map((t, i) => (
                   <li key={i} className="flex items-center gap-2">
@@ -262,9 +262,9 @@ export const AboutPage: React.FC = () => {
 
         {/* CTA */}
         <FadeUp className="text-center max-w-xl mx-auto space-y-4 pt-4">
-          <h3 className="text-2xl font-bold text-slate-900">
+          <h2 className="text-2xl font-bold text-slate-900">
             Work with engineers who care about craft.
-          </h3>
+          </h2>
           <p className="text-sm text-slate-600">
             Schedule an introductory technical consultation for your project.
           </p>

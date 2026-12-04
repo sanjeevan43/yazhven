@@ -199,9 +199,9 @@ export const ProjectDetailPage: React.FC = () => {
 
         {/* Technologies Grid */}
         <FadeUp className="bg-[#1E1B4B] text-white p-6 sm:p-8 rounded-xl border border-violet-500/30 space-y-4">
-          <h3 className="text-lg font-bold text-white">
+          <h2 className="text-lg font-bold text-white">
             Technologies &amp; Libraries
-          </h3>
+          </h2>
           <div className="flex flex-wrap gap-2">
             {project.technologies.map((tech, idx) => (
               <span

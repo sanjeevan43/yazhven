@@ -71,6 +71,7 @@ export const WorkPage: React.FC = () => {
         </FadeUp>
 
         {/* Projects Grid */}
+        <h2 className="sr-only">Featured Systems &amp; Case Studies</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {filteredProjects.map((project, idx) => (
             <FadeUp key={project.id} delay={idx * 0.06}>

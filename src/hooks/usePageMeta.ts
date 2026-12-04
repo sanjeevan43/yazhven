@@ -28,12 +28,12 @@ export function formatSeoTitle(title: string): string {
   return title.includes('Yazhven Technologies') ? title : `${title} | Yazhven Technologies`;
 }
 
-export function trimMetaDescription(text: string, maxLength = 155): string {
+export function trimMetaDescription(text: string, maxLength = 140): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxLength) return clean;
   const sliced = clean.slice(0, maxLength - 1);
   const lastSpace = sliced.lastIndexOf(' ');
-  return `${lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced}…`;
+  return `${lastSpace > 60 ? sliced.slice(0, lastSpace) : sliced}…`;
 }
 
 function normalizeSchemas(
@@ -90,7 +90,7 @@ function recordSsrMeta(title: string, description: string, options?: PageMetaOpt
  */
 export function usePageMeta(title: string, description: string, options?: PageMetaOptions) {
   const fullTitle = formatSeoTitle(title);
-  const metaDescription = trimMetaDescription(description, 155);
+  const metaDescription = trimMetaDescription(description, 140);
   const robots = options?.robots ?? DEFAULT_ROBOTS;
   const ogType = options?.ogType ?? 'website';
   const schemas = normalizeSchemas(options?.structuredData);

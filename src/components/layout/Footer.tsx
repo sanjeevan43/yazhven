@@ -69,9 +69,9 @@ export const Footer: React.FC = () => {
 
           {/* Company & Resources */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
               Company &amp; Resources
-            </h4>
+            </p>
             <ul className="space-y-1.5">
               {footerQuickLinks.map((item) => (
                 <li key={item.name}>
@@ -88,9 +88,9 @@ export const Footer: React.FC = () => {
 
           {/* Dedicated Services */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
               Services
-            </h4>
+            </p>
             <ul className="space-y-1.5">
               {footerServiceLinks.map((item) => (
                 <li key={item.name}>
@@ -108,9 +108,9 @@ export const Footer: React.FC = () => {
           {/* Client-Side AI + Legal */}
           <div className="space-y-4">
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
                 Client-Side AI
-              </h4>
+              </p>
               <div className="bg-white p-4 rounded-xl border border-violet-200/80 shadow-xs space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-violet-700">
                   <ShieldCheck className="w-4 h-4 text-sky-500" />
@@ -130,9 +130,9 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
                 Portal &amp; Legal
-              </h4>
+              </p>
               <ul className="space-y-1">
                 {footerLegalLinks.map((item) => (
                   <li key={item.name}>

@@ -72,6 +72,7 @@ export const ProductsPage: React.FC = () => {
         </FadeUp>
 
         {/* Products Grid */}
+        <h2 className="sr-only">Product Catalog</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredProducts.map((product, idx) => (
             <FadeUp key={product.id} delay={idx * 0.06}>
