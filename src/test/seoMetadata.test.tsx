@@ -121,11 +121,11 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     }
 
     for (const ui of [
-      <AboutPage />,
-      <AssistantPage />,
-      <ProductsPage />,
-      <WorkPage />,
-      <PricingPage />,
+      <AboutPage key="about" />,
+      <AssistantPage key="assistant" />,
+      <ProductsPage key="products" />,
+      <WorkPage key="work" />,
+      <PricingPage key="pricing" />,
     ]) {
       const { container, unmount } = render(
         <AIEngineProvider>

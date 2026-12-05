@@ -83,7 +83,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     }
   }, [replaySignal]);
 
-  // Dynamic pixel sampling & adaptive ambient canvas for phones, tablets, laptops, and desktops
+  // Dynamic pixel sampling & adaptive ambient canvas (paused off-screen to avoid main-thread layout thrash)
   useEffect(() => {
     if (prefersReducedMotion || hasError) return;
     const video = videoRef.current;
@@ -104,18 +104,13 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = viewport.tier === 'phone' ? 'low' : 'medium';
 
-    let rafId = 0;
-    let lastSampleTime = 0;
-
-    const sampleFrame = (now: number) => {
-      rafId = window.requestAnimationFrame(sampleFrame);
-      if (now - lastSampleTime < 220) return;
+    const sampleOnce = () => {
+      if (typeof window !== 'undefined' && window.scrollY > window.innerHeight) return;
       if (video.readyState < 2 || video.paused) return;
-      lastSampleTime = now;
 
       try {
-        ctx.drawImage(video, 0, 0, sampleW, sampleH);
-        const frame = ctx.getImageData(0, 0, sampleW, sampleH).data;
+        ctx!.drawImage(video, 0, 0, sampleW, sampleH);
+        const frame = ctx!.getImageData(0, 0, sampleW, sampleH).data;
 
         let rSum = 0;
         let gSum = 0;
@@ -154,8 +149,6 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
           const nextAccent =
             maxCyanScore > 40 ? `${accentR}, ${accentG}, ${accentB}` : '34, 211, 238';
 
-          document.documentElement.style.setProperty('--video-bg-rgb', nextBase);
-          document.documentElement.style.setProperty('--video-accent-rgb', nextAccent);
           setPalette({ baseRgb: nextBase, accentRgb: nextAccent });
         }
       } catch {
@@ -163,8 +156,16 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       }
     };
 
-    rafId = window.requestAnimationFrame(sampleFrame);
-    return () => window.cancelAnimationFrame(rafId);
+    let intervalId = 0;
+    const startTimer = window.setTimeout(() => {
+      sampleOnce();
+      intervalId = window.setInterval(sampleOnce, 1200);
+    }, 1500);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      if (intervalId) window.clearInterval(intervalId);
+    };
   }, [prefersReducedMotion, hasError, viewport.sampleResolution, viewport.tier]);
 
   const isCompactPortrait =
@@ -203,7 +204,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           onLoadedMetadata={() => setIsLoaded(true)}
           onLoadedData={() => setIsLoaded(true)}
           onCanPlay={() => {

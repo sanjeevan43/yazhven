@@ -96,24 +96,6 @@ export const AIEngineProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [state]);
 
-  // Background pre-warm when model is already cached in IndexedDB or bundled in local-models/
-  useEffect(() => {
-    if (!supportsWebGPU()) return;
-    let cancelled = false;
-
-    const timer = window.setTimeout(async () => {
-      const { cachedInBrowser, localBundled } = await checkModelAvailability();
-      if (!cancelled && (cachedInBrowser || localBundled)) {
-        void initEngine();
-      }
-    }, 900);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [initEngine]);
-
   // Send a user message: uses WebLLM when ready, or answers instantly via local knowledge base
   const sendMessage = useCallback(
     async (userText: string) => {

@@ -7,10 +7,11 @@ import {
   useTransform,
   type Variants,
 } from 'framer-motion';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, ChevronDown } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+const EDITORIAL_EASE = [0.16, 1, 0.36, 1] as const;
+const SPRING_SMOOTH = { stiffness: 120, damping: 24, restDelta: 0.001 } as const;
 
 /**
  * Continuous top scroll-progress indicator using GPU-accelerated scaleX.
@@ -30,7 +31,7 @@ export const ScrollProgressBar: React.FC<{ className?: string }> = ({ className 
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className={`fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-[#38BDF8] via-[#6366F1] to-[#7C3AED] pointer-events-none ${className}`}
+      className={`fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-[#38BDF8] via-[#6366F1] to-[#7C3AED] shadow-[0_0_12px_rgba(56,189,248,0.5)] pointer-events-none ${className}`}
     />
   );
 };
@@ -99,7 +100,7 @@ export const PageHeroReveal: React.FC<{
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.65, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
       {children}
@@ -118,13 +119,13 @@ const staggerContainerVariants: Variants = {
 };
 
 const staggerItemVariants: Variants = {
-  hidden: { opacity: 0, y: 22, scale: 0.985 },
+  hidden: { opacity: 0, y: 24, scale: 0.98 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.55,
+      duration: 0.58,
       ease: EDITORIAL_EASE,
     },
   },
@@ -170,7 +171,11 @@ export const StaggerItem: React.FC<{
   }
 
   return (
-    <motion.div variants={staggerItemVariants} className={className}>
+    <motion.div
+      variants={staggerItemVariants}
+      whileHover={{ y: -3, transition: { duration: 0.22, ease: EDITORIAL_EASE } }}
+      className={className}
+    >
       {children}
     </motion.div>
   );
@@ -198,7 +203,7 @@ export const ScrollRevealLine: React.FC<{
       initial={{ scaleX: 0, opacity: 0 }}
       whileInView={{ scaleX: 1, opacity: 1 }}
       viewport={{ once: true, amount: 0.5 }}
-      transition={{ duration: 0.8, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
       className={`h-px w-full origin-center bg-gradient-to-r ${gradient} ${className}`}
     />
   );
@@ -218,7 +223,8 @@ export const ParallaxPanel: React.FC<{
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+  const smoothProgress = useSpring(scrollYProgress, SPRING_SMOOTH);
+  const y = useTransform(smoothProgress, [0, 1], [offset, -offset]);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
@@ -231,3 +237,305 @@ export const ParallaxPanel: React.FC<{
   );
 };
 
+/**
+ * Scroll-linked Hero Stage: smoothly elevates, scales, and fades hero typography
+ * as the visitor scrolls into the main content sheet, paired with an interactive scroll cue.
+ */
+export const HeroScrollStage: React.FC<{
+  children: React.ReactNode;
+  scrollTargetId?: string;
+  className?: string;
+  ariaLabel?: string;
+}> = ({ children, scrollTargetId = 'expertise', className = '', ariaLabel }) => {
+  const prefersReduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_SMOOTH);
+  const contentY = useTransform(smooth, [0, 1], [0, -64]);
+  const contentScale = useTransform(smooth, [0, 0.9], [1, 0.94]);
+  const contentOpacity = useTransform(smooth, [0, 0.78], [1, 0]);
+  const cueOpacity = useTransform(smooth, [0, 0.16], [1, 0]);
+  const cueY = useTransform(smooth, [0, 0.16], [0, 14]);
+
+  const handleExploreClick = () => {
+    const target = document.getElementById(scrollTargetId);
+    if (target) {
+      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <section ref={sectionRef} className={className} aria-label={ariaLabel}>
+      {prefersReduced ? (
+        children
+      ) : (
+        <motion.div
+          style={{ y: contentY, scale: contentScale, opacity: contentOpacity }}
+          className="w-full will-change-transform"
+        >
+          {children}
+        </motion.div>
+      )}
+
+      {/* Interactive Scroll-Down Cue */}
+      {!prefersReduced && (
+        <motion.button
+          type="button"
+          onClick={handleExploreClick}
+          style={{ opacity: cueOpacity, y: cueY }}
+          aria-label="Scroll to explore website sections"
+          className="mt-10 sm:mt-14 inline-flex flex-col items-center gap-2 text-slate-200/90 hover:text-[#38BDF8] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-full px-3 py-1.5"
+        >
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em]">
+            Scroll to explore
+          </span>
+          <span className="relative flex h-8 w-5 items-start justify-center rounded-full border border-white/35 p-1 backdrop-blur-xs">
+            <motion.span
+              animate={{ y: [0, 10, 0], opacity: [1, 0.35, 1] }}
+              transition={{ duration: 1.7, repeat: Infinity, ease: 'easeInOut' }}
+              className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]"
+            />
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 opacity-75" />
+        </motion.button>
+      )}
+    </section>
+  );
+};
+
+/**
+ * Scroll-linked depth card: gently scales and settles into place as it enters the viewport,
+ * giving featured case studies and showcase panels physical scroll momentum.
+ */
+export const ScrollDepthReveal: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children, className = '' }) => {
+  const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'start 0.58'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_SMOOTH);
+  const scale = useTransform(smooth, [0, 1], [0.96, 1]);
+  const y = useTransform(smooth, [0, 1], [28, 0]);
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ scale, y }} className="will-change-transform">
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+/**
+ * Dual-track scroll-scrubbed marquee band that glides horizontally in direct sync with vertical scroll.
+ */
+export const ScrollFlowTicker: React.FC<{
+  primaryItems: string[];
+  secondaryItems: string[];
+  className?: string;
+}> = ({ primaryItems, secondaryItems, className = '' }) => {
+  const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 22, restDelta: 0.001 });
+  const xPrimary = useTransform(smooth, [0, 1], [32, -160]);
+  const xSecondary = useTransform(smooth, [0, 1], [-160, 32]);
+
+  const renderTrack = (items: string[], accent: 'sky' | 'violet') => (
+    <div className="flex items-center gap-3 whitespace-nowrap">
+      {[...items, ...items].map((label, idx) => (
+        <span
+          key={`${label}-${idx}`}
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-mono font-semibold tracking-tight ${
+            accent === 'sky'
+              ? 'border-sky-200/80 bg-sky-50/70 text-slate-800'
+              : 'border-violet-200/80 bg-violet-50/70 text-violet-900'
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              accent === 'sky' ? 'bg-sky-500' : 'bg-violet-600'
+            }`}
+          />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className={`overflow-hidden border-y border-slate-200/80 bg-white py-4 select-none ${className}`}
+    >
+      <div className="space-y-2.5">
+        {prefersReduced ? (
+          <>
+            {renderTrack(primaryItems, 'sky')}
+            {renderTrack(secondaryItems, 'violet')}
+          </>
+        ) : (
+          <>
+            <motion.div style={{ x: xPrimary }} className="will-change-transform">
+              {renderTrack(primaryItems, 'sky')}
+            </motion.div>
+            <motion.div style={{ x: xSecondary }} className="will-change-transform">
+              {renderTrack(secondaryItems, 'violet')}
+            </motion.div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Scroll-scrubbed horizontal flow timeline for multi-step processes.
+ * Draws a glowing progress beam left-to-right as the user scrolls through the section.
+ */
+export const ScrollStoryTrack: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children, className = '' }) => {
+  const prefersReduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 0.85', 'end 0.5'],
+  });
+  const scaleX = useSpring(scrollYProgress, SPRING_SMOOTH);
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      {/* Desktop horizontal connecting beam */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:block absolute top-9 left-8 right-8 h-[2px] bg-slate-200 rounded-full overflow-hidden pointer-events-none"
+      >
+        {prefersReduced ? (
+          <div className="h-full w-full bg-gradient-to-r from-[#0EA5E9] to-[#7C3AED]" />
+        ) : (
+          <motion.div
+            style={{ scaleX }}
+            className="h-full w-full origin-left bg-gradient-to-r from-[#0EA5E9] via-[#6366F1] to-[#7C3AED]"
+          />
+        )}
+      </div>
+      {children}
+    </div>
+  );
+};
+
+export interface FlowChapter {
+  id: string;
+  code: string;
+  label: string;
+}
+
+/**
+ * Floating section flow navigation rail on wide screens (xl+).
+ * Highlights the active chapter as you scroll and provides smooth chapter jumps.
+ */
+export const SectionFlowRail: React.FC<{
+  chapters: FlowChapter[];
+}> = ({ chapters }) => {
+  const prefersReduced = useReducedMotion();
+  const [activeId, setActiveId] = useState<string>(chapters[0]?.id ?? '');
+  const [visible, setVisible] = useState<boolean>(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 260);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const elements = chapters
+      .map((c) => document.getElementById(c.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntry = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visibleEntry?.target?.id) {
+          setActiveId(visibleEntry.target.id);
+        }
+      },
+      { rootMargin: '-30% 0px -45% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [chapters]);
+
+  const jumpTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.nav
+          aria-label="Page section flow"
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, x: 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 16 }}
+          transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+          className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-2 py-3 shadow-lg backdrop-blur-md"
+        >
+          {chapters.map((chap) => {
+            const isActive = activeId === chap.id;
+            return (
+              <button
+                key={chap.id}
+                type="button"
+                onClick={() => jumpTo(chap.id)}
+                title={`${chap.code} ${chap.label}`}
+                aria-label={`Jump to ${chap.label}`}
+                aria-current={isActive ? 'true' : undefined}
+                className="group relative flex items-center justify-center p-1 cursor-pointer focus:outline-none"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-200 ${
+                    isActive
+                      ? 'h-5 w-2 bg-gradient-to-b from-[#0EA5E9] to-[#7C3AED]'
+                      : 'h-2 w-2 bg-slate-300 group-hover:bg-violet-400'
+                  }`}
+                />
+                <span className="pointer-events-none absolute right-7 whitespace-nowrap rounded-md bg-[#1E1B4B] px-2.5 py-1 text-[11px] font-mono font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  {chap.code} · {chap.label}
+                </span>
+              </button>
+            );
+          })}
+        </motion.nav>
+      )}
+    </AnimatePresence>
+  );
+};

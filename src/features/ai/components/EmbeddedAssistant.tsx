@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAIEngine } from '../hooks/useAIEngine';
 import { ChatPanel } from './ChatPanel';
 import { Sparkles, ShieldCheck, Cpu, Zap, HardDrive } from 'lucide-react';
@@ -18,6 +18,12 @@ export const EmbeddedAssistant: React.FC = () => {
   } = useAIEngine();
 
   const isMobile = isMobileDevice();
+
+  useEffect(() => {
+    if (isWebGPUSupported && state === 'idle') {
+      void initEngine();
+    }
+  }, [isWebGPUSupported, state, initEngine]);
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-8">

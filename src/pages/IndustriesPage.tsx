@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, Building2, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
-import { FadeUp, PageHeroReveal, ScrollRevealLine } from '../components/animation';
+import { PageHeroReveal, ScrollDepthReveal, ScrollRevealLine, StaggerGrid, StaggerItem } from '../components/animation';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { industriesData } from '../data/companyPages';
@@ -43,12 +43,11 @@ export const IndustriesPage: React.FC = () => {
 
         <ScrollRevealLine />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {industriesData.map((industry, idx) => (
-            <FadeUp
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {industriesData.map((industry) => (
+            <StaggerItem
               key={industry.id}
-              delay={idx * 0.04}
-              className="bg-white rounded-lg border border-slate-200 p-6 space-y-4 shadow-xs hover:border-violet-400/70 transition-colors"
+              className="bg-white rounded-lg border border-slate-200 p-6 space-y-4 shadow-xs hover:border-violet-400/70 hover:shadow-md transition-all"
             >
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-md bg-[#1E1B4B] text-[#38BDF8] flex items-center justify-center">
@@ -65,27 +64,29 @@ export const IndustriesPage: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </FadeUp>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
 
-        <FadeUp className="bg-[#1E1B4B] rounded-lg border border-violet-500/30 p-8 sm:p-12 text-center space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Discuss Your Business Requirements
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-            Tell us about your industry workflow and we will map a custom software solution.
-          </p>
-          <Button
-            to="/contact"
-            variant="cyan"
-            size="lg"
-            className="bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#0F172A] border-[#38BDF8]"
-            rightIcon={<ArrowRight className="w-4 h-4" />}
-          >
-            Discuss Requirements
-          </Button>
-        </FadeUp>
+        <ScrollDepthReveal>
+          <div className="bg-[#1E1B4B] rounded-lg border border-violet-500/30 p-8 sm:p-12 text-center space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Discuss Your Business Requirements
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+              Tell us about your industry workflow and we will map a custom software solution.
+            </p>
+            <Button
+              to="/contact"
+              variant="cyan"
+              size="lg"
+              className="bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#0F172A] border-[#38BDF8]"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Discuss Requirements
+            </Button>
+          </div>
+        </ScrollDepthReveal>
       </div>
     </PageContainer>
   );

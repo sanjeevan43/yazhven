@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -16,7 +16,19 @@ import {
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { BackgroundVideo } from '../components/video/BackgroundVideo';
-import { FadeUp, ParallaxPanel, ScrollRevealLine } from '../components/animation';
+import {
+  FadeUp,
+  HeroScrollStage,
+  ParallaxPanel,
+  ScrollDepthReveal,
+  ScrollFlowTicker,
+  ScrollRevealLine,
+  ScrollStoryTrack,
+  SectionFlowRail,
+  StaggerGrid,
+  StaggerItem,
+  type FlowChapter,
+} from '../components/animation';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ProjectInterfacePreview } from '../components/work/ProjectInterfacePreview';
@@ -71,8 +83,34 @@ const CORE_PILLARS = [
   },
 ];
 
+const HOME_CHAPTERS: FlowChapter[] = [
+  { id: 'hero', code: '00', label: 'Hero' },
+  { id: 'expertise', code: '01', label: 'Expertise' },
+  { id: 'pricing', code: '02', label: 'Pricing' },
+  { id: 'services', code: '03', label: 'Services' },
+  { id: 'work', code: '04', label: 'Products & Work' },
+  { id: 'process', code: '05', label: 'Process' },
+  { id: 'stack', code: '06', label: 'Tech & Outcomes' },
+  { id: 'contact', code: '07', label: 'Start Project' },
+];
+
+const FLOW_PRIMARY_ITEMS = [
+  'React 18 & Strict TypeScript',
+  'WebGPU & WebLLM Local AI',
+  'Three.js · React Three Fiber · Spline 3D',
+  'Native iOS SwiftUI & Real-Time Sync',
+  'PostgreSQL · Firebase · Vercel Edge',
+];
+
+const FLOW_SECONDARY_ITEMS = [
+  'Launch Websites Starting at ₹6,000',
+  'Zero Per-Token Cloud AI Bills',
+  '99.9% CSV & Schema Validation',
+  '100% Client Domain & Code Ownership',
+  'Direct Senior Engineer Collaboration',
+];
+
 export const HomePage: React.FC = () => {
-  const heroRef = useRef<HTMLDivElement>(null);
   const [pricingTab, setPricingTab] = useState<'website' | 'webapp' | 'addons'>('website');
 
   const { isFloatingOpen, toggleFloating } = useAIEngine();
@@ -98,69 +136,73 @@ export const HomePage: React.FC = () => {
   );
 
   return (
-    <PageContainer noTopPadding className="bg-transparent text-[#F1F5F9]">
+    <PageContainer noTopPadding className="bg-[#0B0F14] text-[#F1F5F9]">
 
       {/* Full-Viewport 3D Logo Reveal Video Background */}
       <BackgroundVideo />
 
-      {/* ========================================================= */}
-      {/* 1. HERO SECTION — ULTRA-MINIMAL CENTERED DESIGN           */}
-      {/* ========================================================= */}
-      <section
-        ref={heroRef}
-        className="hero-video-section relative z-10 overflow-hidden text-center"
-        aria-label="Yazhven Technologies Hero"
-      >
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-4">
-          <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.65rem] font-bold tracking-tight leading-[1.14] text-white lg:whitespace-nowrap drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]"
-          >
-            We build not a website — we build trust.
-          </motion.h1>
+      <SectionFlowRail chapters={HOME_CHAPTERS} />
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-slate-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_28px_rgba(11,15,20,0.85)]"
-          >
-            Websites, custom software, mobile apps, and AI systems engineered with clarity.
-          </motion.p>
-
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 sm:mt-7"
-          >
-            <motion.button
-              type="button"
-              onClick={handleAskAI}
-              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-              className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold tracking-tight text-[#1E1B4B] shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all duration-200 hover:bg-gradient-to-r hover:from-[#38BDF8] hover:to-[#7C3AED] hover:text-white hover:shadow-[0_12px_32px_rgba(56,189,248,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B] cursor-pointer"
+      {/* ========================================================= */}
+      {/* 1. HERO SECTION — SCROLL-CHOREOGRAPHED STAGE              */}
+      {/* ========================================================= */}
+      <div id="hero">
+        <HeroScrollStage
+          scrollTargetId="expertise"
+          className="hero-video-section relative z-10 overflow-hidden text-center"
+          ariaLabel="Yazhven Technologies Hero"
+        >
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-4">
+            <motion.h1
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.36, 1] }}
+              className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.65rem] font-bold tracking-tight leading-[1.14] text-white lg:whitespace-nowrap drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]"
             >
-              Ask AI
-            </motion.button>
-          </motion.div>
-        </div>
-      </section>
+              We build not a website — we build trust.
+            </motion.h1>
+
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.36, 1] }}
+              className="mt-4 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-slate-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_28px_rgba(11,15,20,0.85)]"
+            >
+              Websites, custom software, mobile apps, and AI systems engineered with clarity.
+            </motion.p>
+
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.36, 1] }}
+              className="mt-6 sm:mt-7"
+            >
+              <motion.button
+                type="button"
+                onClick={handleAskAI}
+                whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold tracking-tight text-[#1E1B4B] shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all duration-200 hover:bg-gradient-to-r hover:from-[#38BDF8] hover:to-[#7C3AED] hover:text-white hover:shadow-[0_12px_32px_rgba(56,189,248,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B] cursor-pointer"
+              >
+                Ask AI
+              </motion.button>
+            </motion.div>
+          </div>
+        </HeroScrollStage>
+      </div>
 
       {/* ========================================================= */}
       {/* MAIN CONTENT SURFACE                                      */}
       {/* ========================================================= */}
-      <div className="relative z-10 bg-white text-slate-900">
+      <div className="relative z-10 bg-white text-slate-900 rounded-t-[28px] sm:rounded-t-[36px] shadow-[0_-24px_80px_rgba(15,23,42,0.28)] overflow-x-clip">
         {/* ========================================================= */}
         {/* 2. COMPANY INTRODUCTION & CORE EXPERTISE                  */}
         {/* ========================================================= */}
-        <section className="py-20 sm:py-24 border-t border-slate-200 bg-white">
+        <section id="expertise" className="py-20 sm:py-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <FadeUp className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                   01 / SOFTWARE, WEBSITE &amp; AI DEVELOPMENT STUDIO · TAMIL NADU, INDIA
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -175,14 +217,13 @@ export const HomePage: React.FC = () => {
               </p>
             </FadeUp>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {CORE_PILLARS.map((pillar, idx) => {
+            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {CORE_PILLARS.map((pillar) => {
                 const Icon = pillar.icon;
                 return (
-                  <FadeUp
+                  <StaggerItem
                     key={pillar.id}
-                    delay={idx * 0.05}
-                    className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-6 space-y-3 hover:border-violet-400/70 transition-colors shadow-xs"
+                    className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-6 space-y-3 hover:border-violet-400/70 hover:shadow-md transition-all shadow-xs"
                   >
                     <div className="flex items-center justify-between">
                       <div className="h-9 w-9 rounded-md bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white flex items-center justify-center shadow-xs">
@@ -192,13 +233,19 @@ export const HomePage: React.FC = () => {
                     </div>
                     <h3 className="text-base font-bold text-slate-900">{pillar.title}</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">{pillar.description}</p>
-                  </FadeUp>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGrid>
           </div>
           <ScrollRevealLine className="mt-16" />
         </section>
+
+        {/* Scroll-Scrubbed Flow Band */}
+        <ScrollFlowTicker
+          primaryItems={FLOW_PRIMARY_ITEMS}
+          secondaryItems={FLOW_SECONDARY_ITEMS}
+        />
 
         {/* ========================================================= */}
         {/* 3. REAL PRICING & PACKAGES (INTERACTIVE ON HOME PAGE)     */}
@@ -211,7 +258,7 @@ export const HomePage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                   02 / REAL PRICING &amp; PACKAGES
                 </span>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight">
@@ -242,11 +289,10 @@ export const HomePage: React.FC = () => {
                     role="tab"
                     aria-selected={pricingTab === tab.id}
                     onClick={() => setPricingTab(tab.id as typeof pricingTab)}
-                    className={`rounded-md px-3.5 py-2 text-xs font-semibold transition ${
-                      pricingTab === tab.id
-                        ? 'bg-gradient-to-r from-[#0EA5E9] to-[#7C3AED] text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                    className={`rounded-md px-3.5 py-2 text-xs font-semibold transition ${pricingTab === tab.id
+                      ? 'bg-gradient-to-r from-[#0EA5E9] to-[#7C3AED] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -254,17 +300,22 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Tab 1: Three Main Website Packages */}
+            {/* Interactive Pricing Panels with Smooth Entrance Transitions */}
             {pricingTab === 'website' && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-2">
+              <motion.div
+                key="pricing-website"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.36, 1] }}
+                className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-2"
+              >
                 {websitePackagesData.map((pkg) => (
                   <div
                     key={pkg.id}
-                    className={`relative flex flex-col justify-between rounded-xl p-6 sm:p-8 border transition-all ${
-                      pkg.popular
-                        ? 'bg-gradient-to-b from-[#1E1B4B] to-[#2E1065] text-white border-2 border-[#38BDF8] shadow-2xl'
-                        : 'bg-white text-slate-900 border-slate-200 hover:border-violet-400/70 shadow-xs'
-                    }`}
+                    className={`relative flex flex-col justify-between rounded-xl p-6 sm:p-8 border transition-all ${pkg.popular
+                      ? 'bg-gradient-to-b from-[#1E1B4B] to-[#2E1065] text-white border-2 border-[#38BDF8] shadow-2xl'
+                      : 'bg-white text-slate-900 border-slate-200 hover:border-violet-400/70 shadow-xs'
+                      }`}
                   >
                     {pkg.popular && (
                       <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
@@ -275,13 +326,13 @@ export const HomePage: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="space-y-5">
-                      <div>
-                        <span className={`text-xs font-mono font-bold uppercase tracking-wider ${pkg.popular ? 'text-[#38BDF8]' : 'text-sky-600'}`}>
-                          {pkg.tier}
-                        </span>
-                        <h3 className={`text-2xl font-extrabold mt-1 ${pkg.popular ? 'text-white' : 'text-slate-900'}`}>{pkg.name}</h3>
-                      </div>
+                      <div className="space-y-5">
+                        <div>
+                          <span className={`text-xs font-mono font-bold uppercase tracking-wider ${pkg.popular ? 'text-[#38BDF8]' : 'text-sky-700'}`}>
+                            {pkg.tier}
+                          </span>
+                          <h3 className={`text-2xl font-extrabold mt-1 ${pkg.popular ? 'text-white' : 'text-slate-900'}`}>{pkg.name}</h3>
+                        </div>
 
                       <div className={`rounded-lg border p-4 ${pkg.popular ? 'bg-white/10 border-white/15' : 'bg-[#F8FAFF] border-sky-100'}`}>
                         <p className={`text-2xl sm:text-3xl font-extrabold ${pkg.popular ? 'text-[#38BDF8]' : 'text-slate-900'}`}>
@@ -317,12 +368,17 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 ))}
-              </div>
+              </motion.div>
             )}
 
-            {/* Tab 2: Web Application Development Packages */}
             {pricingTab === 'webapp' && (
-              <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <motion.div
+                key="pricing-webapp"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.36, 1] }}
+                className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden"
+              >
                 <div className="p-5 sm:p-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
                     Web applications are priced separately from websites because they require backend development, database architecture, and custom application logic.
@@ -349,7 +405,7 @@ export const HomePage: React.FC = () => {
                       <div className="sm:col-span-2 sm:text-right">
                         <Link
                           to={`/contact?service=${encodeURIComponent(row.name)}`}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-sky-600 hover:text-violet-700 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:text-violet-700 hover:underline"
                         >
                           <span>Enquire</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -358,12 +414,17 @@ export const HomePage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             )}
 
-            {/* Tab 3: Additional Services & Important Conditions */}
             {pricingTab === 'addons' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <motion.div
+                key="pricing-addons"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.36, 1] }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+              >
                 <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                   <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900">Additional Services</h3>
@@ -396,7 +457,7 @@ export const HomePage: React.FC = () => {
                     ))}
                   </ul>
                 </div>
-              </div>
+              </motion.div>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs text-slate-600">
@@ -405,7 +466,7 @@ export const HomePage: React.FC = () => {
               </span>
               <Link
                 to="/pricing"
-                className="font-bold text-violet-700 hover:text-sky-600 hover:underline inline-flex items-center gap-1"
+                className="font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
               >
                 <span>Open Full Pricing &amp; Conditions Page</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -417,11 +478,11 @@ export const HomePage: React.FC = () => {
         {/* ========================================================= */}
         {/* 4. SERVICES DIRECTORY (ALL 9 DEDICATED SERVICES)          */}
         {/* ========================================================= */}
-        <section className="py-20 border-b border-slate-200 bg-white">
+        <section id="services" className="py-20 border-b border-slate-200 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <FadeUp className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                   03 / OUR SERVICES
                 </span>
                 <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">
@@ -430,16 +491,16 @@ export const HomePage: React.FC = () => {
               </div>
               <Link
                 to="/services"
-                className="text-xs font-bold text-violet-700 hover:text-sky-600 hover:underline inline-flex items-center gap-1"
+                className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
               >
                 <span>Explore All Services</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </FadeUp>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {dedicatedServicesData.map((svc, idx) => (
-                <FadeUp key={svc.slug} delay={idx * 0.035}>
+            <StaggerGrid staggerDelay={0.045} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {dedicatedServicesData.map((svc) => (
+                <StaggerItem key={svc.slug}>
                   <Link
                     to={`/services/${svc.slug}`}
                     className="group block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-violet-400/70 hover:shadow-md transition-all space-y-2"
@@ -448,28 +509,28 @@ export const HomePage: React.FC = () => {
                       <h3 className="text-sm font-bold text-slate-900 group-hover:text-violet-700 transition-colors">
                         {svc.title}
                       </h3>
-                      <ArrowUpRight className="w-4 h-4 text-sky-600 shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 text-sky-700 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                       {svc.tagline}
                     </p>
                   </Link>
-                </FadeUp>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           </div>
         </section>
 
         {/* ========================================================= */}
         {/* 5. FEATURED PRODUCTS & PROJECTS                           */}
         {/* ========================================================= */}
-        <section className="py-20 bg-[#F8FAFF] text-slate-900">
+        <section id="work" className="py-20 bg-[#F8FAFF] text-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             {/* Featured Products */}
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200">
                 <div className="space-y-1">
-                  <span className="text-xs font-mono font-semibold text-sky-600 uppercase tracking-wider block">
+                  <span className="text-xs font-mono font-semibold text-sky-700 uppercase tracking-wider block">
                     04A / FEATURED PRODUCTS
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -478,23 +539,22 @@ export const HomePage: React.FC = () => {
                 </div>
                 <Link
                   to="/products"
-                  className="text-xs font-bold text-violet-700 hover:text-sky-600 hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
                 >
                   <span>Explore All 5 Products</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {productsData.slice(0, 3).map((prod, idx) => (
-                  <FadeUp
+              <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {productsData.slice(0, 3).map((prod) => (
+                  <StaggerItem
                     key={prod.id}
-                    delay={idx * 0.05}
-                    className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 shadow-xs hover:border-violet-400/70 transition-colors flex flex-col justify-between"
+                    className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 shadow-xs hover:border-violet-400/70 hover:shadow-md transition-all flex flex-col justify-between"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-mono font-bold uppercase text-sky-600">
+                        <span className="text-[11px] font-mono font-bold uppercase text-sky-700">
                           {prod.category}
                         </span>
                         <Badge variant="cyan" dot size="sm">
@@ -507,7 +567,7 @@ export const HomePage: React.FC = () => {
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                       <Link
                         to={`/products/${prod.slug}`}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-violet-700 hover:text-sky-600"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-violet-700 hover:text-sky-700"
                       >
                         <span>View Product</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -521,14 +581,14 @@ export const HomePage: React.FC = () => {
                         </Link>
                       )}
                     </div>
-                  </FadeUp>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
             </div>
 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
               <div className="space-y-2">
-                <span className="text-xs font-mono font-semibold text-sky-600 uppercase tracking-wider block">
+                <span className="text-xs font-mono font-semibold text-sky-700 uppercase tracking-wider block">
                   04B / FEATURED PROJECTS
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -552,80 +612,78 @@ export const HomePage: React.FC = () => {
               {projectsData.slice(0, 3).map((project, idx) => {
                 const isEven = idx % 2 === 0;
                 return (
-                  <FadeUp
-                    key={project.id}
-                    delay={idx * 0.05}
-                    className="bg-white rounded-xl border border-slate-200 hover:border-violet-400/70 p-6 sm:p-8 shadow-xs transition-all"
-                  >
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                      <div
-                        className={`space-y-4 ${isEven ? 'lg:col-span-6' : 'lg:col-span-6 lg:order-2'}`}
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="cyan" size="sm" dot>
-                            {project.category}
-                          </Badge>
-                          <span className="text-[11px] font-mono text-slate-500">
-                            {project.isDemonstration ? 'Technical Showcase' : 'Production System'}
-                          </span>
-                        </div>
+                  <ScrollDepthReveal key={project.id}>
+                    <div className="bg-white rounded-xl border border-slate-200 hover:border-violet-400/70 hover:shadow-md p-6 sm:p-8 shadow-xs transition-all">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div
+                          className={`space-y-4 ${isEven ? 'lg:col-span-6' : 'lg:col-span-6 lg:order-2'}`}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="cyan" size="sm" dot>
+                              {project.category}
+                            </Badge>
+                            <span className="text-[11px] font-mono text-slate-500">
+                              {project.isDemonstration ? 'Technical Showcase' : 'Production System'}
+                            </span>
+                          </div>
 
-                        <div>
-                          <h3 className="text-2xl font-extrabold text-slate-900">
-                            <Link to={`/work/${project.slug}`} className="hover:text-violet-700">
-                              {project.title}
-                            </Link>
-                          </h3>
-                          <p className="text-xs font-semibold text-sky-600 mt-1">
-                            {project.tagline}
+                          <div>
+                            <h3 className="text-2xl font-extrabold text-slate-900">
+                              <Link to={`/work/${project.slug}`} className="hover:text-violet-700">
+                                {project.title}
+                              </Link>
+                            </h3>
+                            <p className="text-xs font-semibold text-sky-700 mt-1">
+                              {project.tagline}
+                            </p>
+                          </div>
+
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            {project.problem}
                           </p>
-                        </div>
 
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                          {project.problem}
-                        </p>
-
-                        <div className="pt-1 flex items-center gap-5">
-                          <Link
-                            to={`/work/${project.slug}`}
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700 hover:text-sky-600"
-                          >
-                            <span>Read Case Study</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                          <div className="pt-1 flex items-center gap-5">
+                            <Link
+                              to={`/work/${project.slug}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700 hover:text-sky-700"
                             >
-                              <span>Live Demo</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          )}
+                              <span>Read Case Study</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                              >
+                                <span>Live Demo</span>
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+                          </div>
                         </div>
+
+                        <ParallaxPanel
+                          offset={16}
+                          className={`space-y-3 ${isEven ? 'lg:col-span-6' : 'lg:col-span-6 lg:order-1'}`}
+                        >
+                          <ProjectInterfacePreview projectId={project.id} />
+                          <div className="grid grid-cols-3 gap-2">
+                            {project.metrics.map((m) => (
+                              <div
+                                key={m.label}
+                                className="bg-white p-2 rounded-sm border border-slate-200 text-center"
+                              >
+                                <div className="text-sm font-bold text-violet-700">{m.value}</div>
+                                <div className="text-[10px] text-slate-600 truncate">{m.label}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </ParallaxPanel>
                       </div>
-
-                      <ParallaxPanel
-                        offset={16}
-                        className={`space-y-3 ${isEven ? 'lg:col-span-6' : 'lg:col-span-6 lg:order-1'}`}
-                      >
-                        <ProjectInterfacePreview projectId={project.id} />
-                        <div className="grid grid-cols-3 gap-2">
-                          {project.metrics.map((m) => (
-                            <div
-                              key={m.label}
-                              className="bg-white p-2 rounded-sm border border-slate-200 text-center"
-                            >
-                              <div className="text-sm font-bold text-violet-700">{m.value}</div>
-                              <div className="text-[10px] text-slate-600 truncate">{m.label}</div>
-                            </div>
-                          ))}
-                        </div>
-                      </ParallaxPanel>
                     </div>
-                  </FadeUp>
+                  </ScrollDepthReveal>
                 );
               })}
             </div>
@@ -635,13 +693,13 @@ export const HomePage: React.FC = () => {
         {/* ========================================================= */}
         {/* 6. PROCESS, WHY CHOOSE US & INDUSTRIES                    */}
         {/* ========================================================= */}
-        <section className="py-20 bg-white border-t border-slate-200">
+        <section id="process" className="py-20 bg-white border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-            {/* 4-Phase Process */}
+            {/* 4-Phase Process with Scroll-Scrubbed Flow Beam */}
             <div className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
+              <FadeUp className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                     05 / OUR DEVELOPMENT PROCESS
                   </span>
                   <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">
@@ -650,33 +708,35 @@ export const HomePage: React.FC = () => {
                 </div>
                 <Link
                   to="/process"
-                  className="text-xs font-bold text-violet-700 hover:text-sky-600 hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
                 >
                   <span>Full 9-Stage Process</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-              </div>
+              </FadeUp>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {companyData.process.map((step) => (
-                  <div
-                    key={step.step}
-                    className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-5 space-y-2.5 shadow-xs"
-                  >
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white font-mono font-bold text-xs shadow-xs">
-                      {step.step}
-                    </span>
-                    <h3 className="text-base font-bold text-slate-900">{step.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
-                  </div>
-                ))}
-              </div>
+              <ScrollStoryTrack>
+                <StaggerGrid className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {companyData.process.map((step) => (
+                    <StaggerItem
+                      key={step.step}
+                      className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-5 space-y-2.5 shadow-xs hover:border-violet-400/70 hover:shadow-md transition-all"
+                    >
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white font-mono font-bold text-xs shadow-xs">
+                        {step.step}
+                      </span>
+                      <h3 className="text-base font-bold text-slate-900">{step.title}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
+                    </StaggerItem>
+                  ))}
+                </StaggerGrid>
+              </ScrollStoryTrack>
             </div>
 
             {/* Why Choose Us + Industries We Serve */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 border-t border-slate-200">
-              <div className="lg:col-span-5 space-y-4">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+              <FadeUp direction="right" className="lg:col-span-5 space-y-4">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                   06 / WHY CHOOSE YAZHVEN
                 </span>
                 <h3 className="text-2xl font-extrabold text-slate-900">
@@ -693,39 +753,40 @@ export const HomePage: React.FC = () => {
                   ))}
                 </ul>
                 <div className="flex flex-wrap items-center gap-4 pt-2 text-xs">
-                  <Link to="/technologies" className="font-bold text-violet-700 hover:text-sky-600 hover:underline">
+                  <Link to="/technologies" className="font-bold text-violet-700 hover:text-sky-700 hover:underline">
                     Verified Tech Stack →
                   </Link>
                   <Link to="/testimonials" className="font-bold text-slate-600 hover:text-slate-900">
                     Client Feedback Policy →
                   </Link>
                 </div>
-              </div>
+              </FadeUp>
 
               <div className="lg:col-span-7 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                     07 / INDUSTRIES WE SERVE
                   </span>
                   <Link
                     to="/industries"
-                    className="text-xs font-bold text-violet-700 hover:text-sky-600 hover:underline"
+                    className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline"
                   >
                     Explore All 9 →
                   </Link>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <StaggerGrid staggerDelay={0.04} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {industriesData.map((ind) => (
-                    <Link
-                      key={ind.id}
-                      to="/industries"
-                      className="rounded-lg border border-slate-200 bg-[#F8FAFF] p-3.5 hover:border-violet-400/70 transition-colors"
-                    >
-                      <p className="text-xs font-bold text-slate-900">{ind.name}</p>
-                      <p className="text-[11px] text-slate-600 mt-1 line-clamp-2">{ind.summary}</p>
-                    </Link>
+                    <StaggerItem key={ind.id}>
+                      <Link
+                        to="/industries"
+                        className="block h-full rounded-lg border border-slate-200 bg-[#F8FAFF] p-3.5 hover:border-violet-400/70 hover:shadow-sm transition-all"
+                      >
+                        <p className="text-xs font-bold text-slate-900">{ind.name}</p>
+                        <p className="text-[11px] text-slate-600 mt-1 line-clamp-2">{ind.summary}</p>
+                      </Link>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerGrid>
               </div>
             </div>
           </div>
@@ -734,13 +795,13 @@ export const HomePage: React.FC = () => {
         {/* ========================================================= */}
         {/* 6B. TECHNOLOGIES & VERIFIED CLIENT OUTCOMES               */}
         {/* ========================================================= */}
-        <section className="py-20 bg-[#F8FAFF] border-t border-slate-200">
+        <section id="stack" className="py-20 bg-[#F8FAFF] border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             {/* Verified Technology Stack */}
-            <FadeUp className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-6">
+              <FadeUp className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                     08 / TECHNOLOGIES &amp; EXPERTISE
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
@@ -749,18 +810,18 @@ export const HomePage: React.FC = () => {
                 </div>
                 <Link
                   to="/technologies"
-                  className="text-xs font-bold text-violet-700 hover:text-sky-600 hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
                 >
                   <span>Full 8-Category Stack</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-              </div>
+              </FadeUp>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <StaggerGrid staggerDelay={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {technologyCategoriesData.slice(0, 6).map((cat) => (
-                  <div
+                  <StaggerItem
                     key={cat.id}
-                    className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs"
+                    className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs hover:border-violet-400/70 transition-all"
                   >
                     <h3 className="text-sm font-bold text-slate-900">{cat.title}</h3>
                     <div className="flex flex-wrap gap-1.5">
@@ -773,120 +834,124 @@ export const HomePage: React.FC = () => {
                         </span>
                       ))}
                     </div>
-                  </div>
+                  </StaggerItem>
                 ))}
-              </div>
-            </FadeUp>
+              </StaggerGrid>
+            </div>
 
             {/* Client Testimonials & Truthful Verification Policy */}
-            <FadeUp className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
-                    09 / CLIENT OUTCOMES &amp; TESTIMONIALS
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
-                    Verified system metrics &amp; authentic client feedback policy
-                  </h2>
-                </div>
-                <Link
-                  to="/testimonials"
-                  className="text-xs font-bold text-violet-700 hover:text-sky-600 hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Feedback &amp; Outcomes Page</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
-                We never fabricate synthetic client quotes. Every outcome below reflects verified engineering deployments and open-source benchmarks; verified client reviews can be submitted directly on our testimonials page.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {projectsData.slice(0, 3).map((proj) => (
+            <ScrollDepthReveal>
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                      09 / CLIENT OUTCOMES &amp; TESTIMONIALS
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                      Verified system metrics &amp; authentic client feedback policy
+                    </h2>
+                  </div>
                   <Link
-                    key={proj.id}
-                    to={`/work/${proj.slug}`}
-                    className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-4 hover:border-violet-400/70 transition-colors space-y-2"
+                    to="/testimonials"
+                    className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
                   >
-                    <p className="text-[11px] font-mono font-semibold text-sky-600">{proj.category}</p>
-                    <p className="text-sm font-bold text-slate-900">{proj.title}</p>
-                    <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-600">
-                      {proj.metrics.map((m) => (
-                        <span key={m.label}>
-                          <strong className="text-violet-700">{m.value}</strong> {m.label}
-                        </span>
-                      ))}
-                    </div>
+                    <span>Feedback &amp; Outcomes Page</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                ))}
+                </div>
+
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
+                  We never fabricate synthetic client quotes. Every outcome below reflects verified engineering deployments and open-source benchmarks; verified client reviews can be submitted directly on our testimonials page.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {projectsData.slice(0, 3).map((proj) => (
+                    <Link
+                      key={proj.id}
+                      to={`/work/${proj.slug}`}
+                      className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-4 hover:border-violet-400/70 transition-colors space-y-2"
+                    >
+                      <p className="text-[11px] font-mono font-semibold text-sky-700">{proj.category}</p>
+                      <p className="text-sm font-bold text-slate-900">{proj.title}</p>
+                      <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-600">
+                        {proj.metrics.map((m) => (
+                          <span key={m.label}>
+                            <strong className="text-violet-700">{m.value}</strong> {m.label}
+                          </span>
+                        ))}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </FadeUp>
+            </ScrollDepthReveal>
           </div>
         </section>
 
         {/* ========================================================= */}
         {/* 7. PRIVATE IN-BROWSER AI + CALL TO ACTION                 */}
         {/* ========================================================= */}
-        <section className="py-20 bg-gradient-to-br from-[#1E1B4B] via-[#261E63] to-[#2E1065] border-t border-violet-500/30 text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#38BDF8]">
-                <ShieldCheck className="w-4 h-4" />
-                <span>PROJECT INQUIRIES &amp; INSTANT AI STUDIO</span>
+        <section id="contact" className="py-20 bg-gradient-to-br from-[#1E1B4B] via-[#261E63] to-[#2E1065] border-t border-violet-500/30 text-white">
+          <ScrollDepthReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#38BDF8]">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>PROJECT INQUIRIES &amp; INSTANT AI STUDIO</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                  Ready to discuss your website or software project?
+                </h2>
+                <p className="text-sm text-slate-200 max-w-xl leading-relaxed">
+                  Get a clear quote tailored to your requirements—or ask our private in-browser AI assistant about packages, timelines, and technical stack.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Button
+                    to="/contact"
+                    variant="cyan"
+                    size="lg"
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                  >
+                    Start Project Enquiry
+                  </Button>
+                  <a
+                    href="mailto:contact@yazhven.com"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white/10 text-white hover:border-[#38BDF8] border border-white/20 text-sm font-semibold transition-colors"
+                  >
+                    contact@yazhven.com
+                  </a>
+                  <Button
+                    to="/assistant"
+                    variant="outline"
+                    size="md"
+                    className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-[#38BDF8] hover:text-[#38BDF8]"
+                  >
+                    Open AI Assistant
+                  </Button>
+                </div>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                Ready to discuss your website or software project?
-              </h2>
-              <p className="text-sm text-slate-200 max-w-xl leading-relaxed">
-                Get a clear quote tailored to your requirements—or ask our private in-browser AI assistant about packages, timelines, and technical stack.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Button
-                  to="/contact"
-                  variant="cyan"
-                  size="lg"
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
-                  Start Project Enquiry
-                </Button>
-                <a
-                  href="mailto:contact@yazhven.com"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white/10 text-white hover:border-[#38BDF8] border border-white/20 text-sm font-semibold transition-colors"
-                >
-                  contact@yazhven.com
-                </a>
-                <Button
-                  to="/assistant"
-                  variant="outline"
-                  size="md"
-                  className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-[#38BDF8] hover:text-[#38BDF8]"
-                >
-                  Open AI Assistant
-                </Button>
-              </div>
-            </div>
 
-            <div className="lg:col-span-5 rounded-xl border border-white/15 bg-white/10 p-6 space-y-3 backdrop-blur-xs">
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#38BDF8]">
-                Direct Collaboration Guarantee
-              </p>
-              <ul className="space-y-2.5 text-xs text-slate-100">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
-                  <span>Direct communication with senior engineers</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
-                  <span>Website packages starting at ₹6,000 with 2 revision rounds</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
-                  <span>100% client ownership of domains, hosting &amp; code</span>
-                </li>
-              </ul>
+              <div className="lg:col-span-5 rounded-xl border border-white/15 bg-white/10 p-6 space-y-3 backdrop-blur-xs">
+                <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#38BDF8]">
+                  Direct Collaboration Guarantee
+                </p>
+                <ul className="space-y-2.5 text-xs text-slate-100">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
+                    <span>Direct communication with senior engineers</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
+                    <span>Website packages starting at ₹6,000 with 2 revision rounds</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
+                    <span>100% client ownership of domains, hosting &amp; code</span>
+                  </li>
+                </ul>
+              </div>
             </div>
-          </div>
+          </ScrollDepthReveal>
         </section>
       </div>
     </PageContainer>

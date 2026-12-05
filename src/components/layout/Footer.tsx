@@ -17,8 +17,10 @@ export const Footer: React.FC = () => {
             <Link to="/" className="inline-flex items-center gap-3.5 group">
               <div className="h-12 px-2.5 py-1 rounded-lg bg-white border border-violet-200/80 shadow-[0_4px_18px_rgba(56,189,248,0.16)] flex items-center justify-center transition-transform group-hover:scale-[1.03]">
                 <img
-                  src="/logo/yazhven-logo.png"
+                  src="/logo/yazhven-logo-sm.webp"
                   alt="Yazhven Technologies"
+                  width={57}
+                  height={38}
                   loading="lazy"
                   decoding="async"
                   className="h-full w-auto object-contain"

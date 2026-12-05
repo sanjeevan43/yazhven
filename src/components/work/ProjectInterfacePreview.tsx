@@ -42,17 +42,24 @@ export const ProjectInterfacePreview: React.FC<ProjectInterfacePreviewProps> = (
   className = '',
 }) => {
   const imageMeta = PROJECT_PREVIEW_IMAGES[projectId] ?? PROJECT_PREVIEW_IMAGES['omniflow-mapper'];
+  const webpSrc = imageMeta.src.replace(/\.jpg$/i, '.webp');
 
   return (
     <div
       className={`group relative aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFF] shadow-md transition-all duration-300 hover:border-violet-400/70 hover:shadow-xl ${className}`}
     >
-      <img
-        src={imageMeta.src}
-        alt={imageMeta.alt}
-        loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-      />
+      <picture>
+        <source srcSet={webpSrc} type="image/webp" />
+        <img
+          src={imageMeta.src}
+          alt={imageMeta.alt}
+          width={800}
+          height={448}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </picture>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-slate-900/5"
