@@ -4,6 +4,7 @@ import {
   Download,
   FileText,
   FolderOpen,
+  Layers,
   Link2,
   Lock,
   MessageSquare,
@@ -17,6 +18,10 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import {
+  computeTopicalAuthoritySummary,
+  serializeContentAuthorityToCsv,
+} from '../lib/contentAudit';
 import {
   BACKLINK_CSV_HEADERS,
   computeBacklinkSummary,
@@ -50,7 +55,7 @@ export const ClientPortalPage: React.FC = () => {
   );
 
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links'
+    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links' | 'topical-seo'
   >('dashboard');
   const [email, setEmail] = useState('');
   const [previewUnlocked, setPreviewUnlocked] = useState(false);
@@ -62,6 +67,21 @@ export const ClientPortalPage: React.FC = () => {
   const [newAnchor, setNewAnchor] = useState('Yazhven Technologies');
   const [newType, setNewType] = useState<LinkType>('B2B Directory');
   const [newRel, setNewRel] = useState<RelAttribute>('nofollow');
+
+  const contentSummary = computeTopicalAuthoritySummary();
+
+  function handleExportContentCsv() {
+    const csv = serializeContentAuthorityToCsv(contentSummary.rows);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'yazhven-content-authority.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   const linkSummary = computeBacklinkSummary(backlinks);
   const filteredBacklinks = backlinks.filter(
@@ -195,6 +215,7 @@ export const ClientPortalPage: React.FC = () => {
                   { id: 'files', label: 'File Sharing', icon: FolderOpen },
                   { id: 'tickets', label: 'Support & Chat', icon: Ticket },
                   { id: 'seo-links', label: 'Backlink Tracker', icon: Link2 },
+                  { id: 'topical-seo', label: 'Topical Authority', icon: Layers },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -438,6 +459,84 @@ export const ClientPortalPage: React.FC = () => {
                               >
                                 Toggle Live
                               </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'topical-seo' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">
+                        Topical Authority &amp; Content Refresh Dashboard (Noindex)
+                      </h2>
+                      <p className="text-xs text-slate-600">
+                        Audits live articles, 10-pillar coverage, internal links, and refresh hygiene; export CSV to merge Search Console clicks/impressions.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="cyan"
+                      size="sm"
+                      leftIcon={<Download className="w-3.5 h-3.5" />}
+                      onClick={handleExportContentCsv}
+                    >
+                      Export Content Matrix CSV
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    {[
+                      { label: 'Published Guides', value: contentSummary.publishedCount },
+                      {
+                        label: 'Pillars Covered',
+                        value: `${contentSummary.coveredPillarsCount}/${contentSummary.totalPillars}`,
+                      },
+                      { label: 'Internal Links Mapped', value: contentSummary.totalInternalLinks },
+                      { label: 'Needs Refresh / Links', value: contentSummary.needsAttentionCount },
+                    ].map((stat) => (
+                      <div key={stat.label} className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                        <div className="text-lg font-extrabold text-violet-700">{stat.value}</div>
+                        <div className="text-[11px] text-slate-600">{stat.label}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="overflow-x-auto rounded-md border border-slate-200">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                        <tr>
+                          <th className="p-2.5 font-bold">Article</th>
+                          <th className="p-2.5 font-bold">Pillar</th>
+                          <th className="p-2.5 font-bold">Intent</th>
+                          <th className="p-2.5 font-bold">Links</th>
+                          <th className="p-2.5 font-bold">Updated</th>
+                          <th className="p-2.5 font-bold">Health</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {contentSummary.rows.map((row) => (
+                          <tr key={row.slug} className="hover:bg-slate-50/70">
+                            <td className="p-2.5 font-semibold text-slate-900">{row.title}</td>
+                            <td className="p-2.5 text-slate-600">{row.pillar}</td>
+                            <td className="p-2.5 font-mono text-slate-600">{row.searchIntent}</td>
+                            <td className="p-2.5 font-mono text-slate-700">{row.internalLinksCount}</td>
+                            <td className="p-2.5 font-mono text-slate-500">{row.updatedAt}</td>
+                            <td className="p-2.5">
+                              <span
+                                className={`inline-block rounded-sm px-2 py-0.5 text-[11px] font-semibold ${
+                                  row.refreshStatus === 'Fresh'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-amber-50 text-amber-700'
+                                }`}
+                              >
+                                {row.refreshStatus}
+                              </span>
                             </td>
                           </tr>
                         ))}

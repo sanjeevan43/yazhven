@@ -147,9 +147,29 @@ export interface FaqCategory {
   items: { question: string; answer: string }[];
 }
 
+export type EditorialStatus = 'published' | 'draft' | 'in_review' | 'scheduled';
+
+export type SearchIntentType = 'Informational' | 'Commercial' | 'Transactional' | 'Comparison';
+
+export interface ArticleAuthor {
+  name: string;
+  role: string;
+  profilePath: string;
+}
+
+export interface ArticleReference {
+  label: string;
+  url: string;
+}
+
 export interface InsightArticle {
   slug: string;
   title: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  targetKeyword?: string;
+  secondaryKeywords?: string[];
+  pillar?: string;
   category:
     | 'Web Development'
     | 'Mobile App Development'
@@ -160,9 +180,17 @@ export interface InsightArticle {
     | 'Industry News';
   readTime: string;
   publishedAt: string;
+  updatedAt?: string;
+  status?: EditorialStatus;
+  searchIntent?: SearchIntentType;
+  author?: ArticleAuthor;
+  featuredImage?: string;
+  featuredImageAlt?: string;
   excerpt: string;
   sections: { heading: string; body: string }[];
   relatedLinks?: { label: string; to: string }[];
+  relatedSlugs?: string[];
+  references?: ArticleReference[];
 }
 
 export const faqCategoriesData: FaqCategory[] = [
@@ -275,6 +303,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'technology-consulting-evaluating-software-companies-india',
     title: 'Technology Consulting: How to Evaluate Software Companies in India',
+    pillar: 'Technology Consulting',
+    targetKeyword: 'Software Technology Consulting India',
+    searchIntent: 'Commercial',
+    updatedAt: '2026-12-04',
+    status: 'published',
     category: 'Software Solutions',
     readTime: '6 min read',
     publishedAt: '2026-12-04',
@@ -303,6 +336,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'website-development-cost-in-india-guide',
     title: 'Website Development Cost in India: Complete Transparent Breakdown',
+    pillar: 'Website Development',
+    targetKeyword: 'Website Development Cost in India',
+    searchIntent: 'Transactional',
+    updatedAt: '2026-12-01',
+    status: 'published',
     category: 'Web Development',
     readTime: '6 min read',
     publishedAt: '2026-12-01',
@@ -330,6 +368,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'how-to-choose-a-software-development-company-in-india',
     title: 'How to Choose a Software Development Company in India',
+    pillar: 'Custom Software Development',
+    targetKeyword: 'Software Development Company in India',
+    searchIntent: 'Commercial',
+    updatedAt: '2026-11-28',
+    status: 'published',
     category: 'Software Solutions',
     readTime: '6 min read',
     publishedAt: '2026-11-28',
@@ -357,6 +400,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'custom-software-vs-ready-made-software-india',
     title: 'Custom Software vs Ready-Made Software for Growing Indian Businesses',
+    pillar: 'Custom Software Development',
+    targetKeyword: 'Custom software vs ready-made software India',
+    searchIntent: 'Comparison',
+    updatedAt: '2026-11-24',
+    status: 'published',
     category: 'Business Digitalization',
     readTime: '5 min read',
     publishedAt: '2026-11-24',
@@ -380,6 +428,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'mobile-app-development-cost-india-startups',
     title: 'Mobile App Development Cost & Architecture Guide for Indian Startups',
+    pillar: 'Mobile App Development',
+    targetKeyword: 'Mobile App Development Cost in India',
+    searchIntent: 'Commercial',
+    updatedAt: '2026-11-21',
+    status: 'published',
     category: 'Mobile App Development',
     readTime: '5 min read',
     publishedAt: '2026-11-21',
@@ -403,6 +456,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'how-startups-build-first-saas-product-india',
     title: 'How Startups Can Build and Launch Their First SaaS Product',
+    pillar: 'SaaS Development',
+    targetKeyword: 'SaaS development for startups India',
+    searchIntent: 'Informational',
+    updatedAt: '2026-11-19',
+    status: 'published',
     category: 'Software Solutions',
     readTime: '6 min read',
     publishedAt: '2026-11-19',
@@ -426,6 +484,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'business-automation-benefits-eliminating-spreadsheets',
     title: 'Benefits of Business Automation for SMEs & Shops in India',
+    pillar: 'Business Automation',
+    targetKeyword: 'Business workflow automation India',
+    searchIntent: 'Commercial',
+    updatedAt: '2026-11-12',
+    status: 'published',
     category: 'Business Digitalization',
     readTime: '4 min read',
     publishedAt: '2026-11-12',
@@ -449,6 +512,11 @@ export const blogArticlesData: InsightArticle[] = [
   {
     slug: 'running-private-llms-in-browser-with-webgpu',
     title: 'Running Private LLMs Directly in the Browser with WebGPU & WebLLM',
+    pillar: 'AI Application Development',
+    targetKeyword: 'In-browser WebGPU AI development',
+    searchIntent: 'Informational',
+    updatedAt: '2026-11-18',
+    status: 'published',
     category: 'AI and Technology',
     readTime: '5 min read',
     publishedAt: '2026-11-18',
@@ -464,6 +532,10 @@ export const blogArticlesData: InsightArticle[] = [
         body: 'By hosting model shards locally alongside an IndexedDB cache and pairing WebLLM with a deterministic knowledge retriever, visitors receive zero-wait answers even before GPU weights finish warming up.',
       },
     ],
+    relatedLinks: [
+      { label: 'Explore Web-AI Engine', to: '/products/web-ai-engine' },
+      { label: 'AI & Automation Solutions', to: '/services/ai-automation-solutions' },
+    ],
   },
   {
     slug: 'device-adaptive-3d-websites-for-phones-tablets-laptops',
@@ -475,18 +547,156 @@ export const blogArticlesData: InsightArticle[] = [
       'Practical techniques for keeping Three.js scenes and 1080p 3D reveal videos sharp and uncropped across portrait phones and ultra-wide monitors.',
     sections: [
       {
-        heading: 'Adaptive Framing & Pixel Sampling',
-        body: 'A 16:9 hero video cropped with object-cover loses key focal details on portrait phones. Combining responsive object-contain framing with a live blurred pixel canvas keeps the entire 3D logo visible.',
+        heading: 'Adaptive Vertical & Widescreen Framing',
+        body: 'Cropping a 16:9 desktop hero video blindly onto a portrait phone cuts out key details. Serving a dedicated 9:16 vertical mobile stream paired with a live pixel-sampled obsidian backdrop keeps the 3D mark crisp across every viewport.',
       },
       {
         heading: 'Respecting Reduced Motion & GPU Budgets',
         body: 'Clamping devicePixelRatio and providing graceful 2D fallbacks guarantees smooth rendering without draining mobile batteries.',
       },
     ],
+    pillar: 'UI/UX Design',
+    targetKeyword: 'responsive 3D website design India',
+    updatedAt: '2026-12-05',
+    status: 'published',
+    searchIntent: 'Informational',
+    relatedLinks: [
+      { label: 'UI/UX & 3D Interactive Design', to: '/services/ui-ux-design' },
+      { label: 'Compare Design Tiers', to: '/pricing' },
+    ],
+    references: [{ label: 'web.dev Core Web Vitals Guide', url: 'https://web.dev/explore/learn-core-web-vitals' }],
+  },
+  {
+    slug: 'ecommerce-development-guide-indian-retailers',
+    title: 'E-Commerce Development for Indian Retailers: Fast Storefronts & GST Readiness',
+    seoTitle: 'E-Commerce Development Guide India',
+    metaDescription:
+      'Architecture guide for Indian retail & D2C brands: UPI/Razorpay checkout, GST billing workflows, WebP speed, and SKU stock sync.',
+    targetKeyword: 'E-commerce development for Indian retailers',
+    secondaryKeywords: ['GST ecommerce India', 'Razorpay storefront development', 'D2C web development India'],
+    pillar: 'E-commerce Development',
+    category: 'Business Digitalization',
+    readTime: '6 min read',
+    publishedAt: '2026-12-05',
+    updatedAt: '2026-12-05',
+    status: 'published',
+    searchIntent: 'Commercial',
+    featuredImage: '/images/projects/pitchmap-platform.jpg',
+    featuredImageAlt: 'Indian local commerce and digital storefront interface overview',
+    excerpt:
+      'How retail shops and D2C brands across India can build fast, mobile-first online stores integrated with UPI gateways and live inventory.',
+    sections: [
+      {
+        heading: 'Designing Checkouts for Indian Mobile Shoppers',
+        body: 'Over three-quarters of Indian retail shoppers browse over mobile data connections. Heavy storefront themes slow page loads and drop cart completions. Compressing product galleries to WebP and streamlining address + UPI/Razorpay steps protects conversion speed.',
+      },
+      {
+        heading: 'Syncing Storefront Orders With Warehouse Stock & GST',
+        body: 'Avoid manual double-entry between your online catalog and physical shop billing. Connect storefront webhooks directly to SKU inventory tables, automated invoice PDFs, and regional shipping calculations.',
+      },
+      {
+        heading: 'Structured Product & Category SEO Foundations',
+        body: 'Every product and collection page should output unique canonical tags, Schema.org Product availability (`InStock` / `OutOfStock`), crisp alt descriptions, and clean `/products/slug` URLs without duplicate parameter indexing.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'E-commerce Development Services', to: '/services/ecommerce-development' },
+      { label: 'Coimbatore Retail & Export Web Hub', to: '/web-development-company-coimbatore' },
+      { label: 'Request an E-commerce Quote', to: '/contact?service=E-commerce+Development' },
+    ],
+    relatedSlugs: ['website-development-cost-in-india-guide', 'custom-software-vs-ready-made-software-india'],
+    references: [{ label: 'Google Merchant Product Structured Data Docs', url: 'https://developers.google.com/search/docs/appearance/structured-data/product' }],
+  },
+  {
+    slug: 'best-technology-stack-indian-startups-guide',
+    title: 'Best Technology Stack for Indian Startups: Cost, Speed & Hiring Tradeoffs',
+    seoTitle: 'Best Tech Stack for Indian Startups',
+    metaDescription:
+      'Practical framework comparing React TypeScript, Node.js, PostgreSQL, Python, and Firebase for early-stage Indian startups.',
+    targetKeyword: 'Best technology stack for Indian startups',
+    secondaryKeywords: ['startup SaaS stack India', 'React Node PostgreSQL India', 'MVP architecture startups'],
+    pillar: 'SaaS Development',
+    category: 'Software Solutions',
+    readTime: '6 min read',
+    publishedAt: '2026-12-05',
+    updatedAt: '2026-12-05',
+    status: 'published',
+    searchIntent: 'Informational',
+    featuredImage: '/images/projects/cinema-booking-engine.jpg',
+    featuredImageAlt: 'High-concurrency React and SQL startup application architecture',
+    excerpt:
+      'Choose proven, hireable web, mobile, and database stacks that ship MVPs fast in Bengaluru, Chennai, or remote India without cloud bill shock.',
+    sections: [
+      {
+        heading: 'Why Strict TypeScript Unifies Frontend & Backend Velocity',
+        body: 'Small startup teams move faster when React web interfaces, validation schemas, and Node.js/Express APIs share TypeScript types cleanly—catching contract bugs at compile time rather than in production.',
+      },
+      {
+        heading: 'Choosing Between PostgreSQL and Managed Real-Time Stores',
+        body: 'Use PostgreSQL when transactions, multi-table joins, billing ledgers, or seat-lock concurrency matter. Pair with Firebase Hosting or managed realtime channels when instant auth, static edge delivery, or live GPS telemetry simplifies early deployment.',
+      },
+      {
+        heading: 'Controlling AI & Cloud Costs Early',
+        body: 'Instead of piping every simple user FAQ to metered LLM APIs, off-load domain support assistants to client-side WebGPU/WebLLM inference and reserve paid server compute cleanly for multi-step backend jobs.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Web Application & SaaS Development', to: '/services/web-application-development' },
+      { label: 'Bengaluru Startup Hub', to: '/website-development-company-bengaluru' },
+      { label: 'Explore 8-Category Tech Stack', to: '/technologies' },
+    ],
+    relatedSlugs: ['how-startups-build-first-saas-product-india', 'how-to-choose-a-software-development-company-in-india'],
+    references: [{ label: 'PostgreSQL Concurrency Control Documentation', url: 'https://www.postgresql.org/docs/current/mvcc.html' }],
+  },
+  {
+    slug: 'wordpress-vs-custom-website-small-business-india',
+    title: 'WordPress vs Custom Website for Small Businesses in India: Honest Comparison',
+    seoTitle: 'WordPress vs Custom Website India',
+    metaDescription:
+      'Compare WordPress CMS vs custom React/Vite websites on speed, security, maintenance cost (₹6,000+), and SEO control in India.',
+    targetKeyword: 'WordPress vs custom website India',
+    secondaryKeywords: ['small business website India', 'custom website vs template', 'first business website India'],
+    pillar: 'Website Development',
+    category: 'Web Development',
+    readTime: '5 min read',
+    publishedAt: '2026-12-05',
+    updatedAt: '2026-12-05',
+    status: 'published',
+    searchIntent: 'Comparison',
+    featuredImage: '/images/projects/omniflow-mapper.jpg',
+    featuredImageAlt: 'Custom clean business web platform comparison architecture',
+    excerpt:
+      'When should an Indian small business or shop owner pick a CMS vs a pre-rendered custom React website—and what costs change over 3 years?',
+    sections: [
+      {
+        heading: 'When WordPress Fits Best',
+        body: 'If an internal marketing team plans to publish dozens of articles weekly via visual page builders and prefers standard PHP hosting, WordPress provides a familiar editorial backend—provided plugins are audited and kept patched.',
+      },
+      {
+        heading: 'When a Custom Pre-Rendered Website Wins on Speed & Cost',
+        body: 'For business storefronts, B2B manufacturers, and startups needing sub-second loads, zero plugin vulnerabilities, and interactive quote calculators or 3D showcases, pre-rendered React websites eliminate database server bottlenecks and launch cleanly from ₹6,000.',
+      },
+      {
+        heading: 'Long-Term Ownership Checklist',
+        body: 'Regardless of stack, register your domain and cloud account directly under your company email and avoid agencies locking your code inside proprietary builders.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Compare Basic, Pro & Premium Packages', to: '/pricing' },
+      { label: 'Website Development Specifications', to: '/services/website-development' },
+      { label: 'Hosur & Tamil Nadu SMB Websites', to: '/website-development-company-hosur' },
+    ],
+    relatedSlugs: ['website-development-cost-in-india-guide', 'business-automation-benefits-eliminating-spreadsheets'],
+    references: [{ label: 'Google Search Starter Guide', url: 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide' }],
   },
   {
     slug: 'replacing-manual-spreadsheets-with-custom-software',
     title: 'When to Replace Spreadsheets with Custom Business Software',
+    pillar: 'Business Automation',
+    targetKeyword: 'Replace spreadsheets with custom software',
+    searchIntent: 'Informational',
+    updatedAt: '2026-10-21',
+    status: 'published',
     category: 'Business Digitalization',
     readTime: '4 min read',
     publishedAt: '2026-10-21',
@@ -502,10 +712,19 @@ export const blogArticlesData: InsightArticle[] = [
         body: 'Using structured mapping pipelines like OmniFlow, historical spreadsheets can be validated and migrated cleanly into PostgreSQL without halting daily business.',
       },
     ],
+    relatedLinks: [
+      { label: 'OmniFlow CSV Validation Suite', to: '/work/omniflow-mapper' },
+      { label: 'Custom Business Software', to: '/services/custom-software-development' },
+    ],
   },
   {
     slug: 'transactional-concurrency-locks-in-booking-systems',
     title: 'Preventing Double Bookings with Database Concurrency Locks',
+    pillar: 'Web Application Development',
+    targetKeyword: 'Database concurrency locks booking web app',
+    searchIntent: 'Informational',
+    updatedAt: '2026-10-08',
+    status: 'published',
     category: 'Software Solutions',
     readTime: '5 min read',
     publishedAt: '2026-10-08',
@@ -521,10 +740,19 @@ export const blogArticlesData: InsightArticle[] = [
         body: 'Combining database unique keys with transactional locks guarantees strict consistency under burst load.',
       },
     ],
+    relatedLinks: [
+      { label: 'Seat Reservation Architecture Case Study', to: '/work/cinema-booking-engine' },
+      { label: 'Web Application Development', to: '/services/web-application-development' },
+    ],
   },
   {
     slug: 'mobile-offline-queueing-for-field-telemetry',
     title: 'Designing Offline-First Mobile Telemetry with Swift & Realtime Sync',
+    pillar: 'Mobile App Development',
+    targetKeyword: 'Offline-first mobile telemetry sync',
+    searchIntent: 'Informational',
+    updatedAt: '2026-09-25',
+    status: 'published',
     category: 'Mobile App Development',
     readTime: '4 min read',
     publishedAt: '2026-09-25',
@@ -536,10 +764,19 @@ export const blogArticlesData: InsightArticle[] = [
         body: 'Mobile clients in transit frequently cross dead zones. Writing events to an encrypted local queue before batch-syncing prevents data loss.',
       },
     ],
+    relatedLinks: [
+      { label: 'AuraFleet GPS Telemetry Case Study', to: '/work/aurafleet-telemetry' },
+      { label: 'Mobile App Development', to: '/services/mobile-application-development' },
+    ],
   },
   {
     slug: 'framer-motion-scroll-choreography-guide',
     title: 'Tutorial: Connecting Framer Motion useScroll to React Three Fiber',
+    pillar: 'UI/UX Design',
+    targetKeyword: 'Framer Motion useScroll React Three Fiber',
+    searchIntent: 'Informational',
+    updatedAt: '2026-09-12',
+    status: 'published',
     category: 'Tutorials and Guides',
     readTime: '6 min read',
     publishedAt: '2026-09-12',
@@ -550,6 +787,10 @@ export const blogArticlesData: InsightArticle[] = [
         heading: 'Zero-Re-Render MotionValue Reads',
         body: 'Reading smoothScroll.get() inside Three.js useFrame keeps animation silky smooth across laptops and mobile browsers.',
       },
+    ],
+    relatedLinks: [
+      { label: 'UI/UX & 3D Web Systems', to: '/services/ui-ux-design' },
+      { label: 'Technologies Overview', to: '/technologies' },
     ],
   },
 ];

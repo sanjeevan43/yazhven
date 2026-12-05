@@ -7,6 +7,7 @@ import { AIEngineProvider } from '../features/ai';
 import { ServiceDetailPage } from '../pages/ServiceDetailPage';
 import { PricingPage } from '../pages/PricingPage';
 import { BlogPage } from '../pages/BlogPage';
+import { BlogArticlePage } from '../pages/BlogArticlePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { AboutPage } from '../pages/AboutPage';
 import { AssistantPage } from '../pages/AssistantPage';
@@ -22,6 +23,10 @@ import { projectsData } from '../data/projects';
 import { formatSeoTitle, trimMetaDescription } from '../hooks/usePageMeta';
 import { buildCategoryCollectionSchema, buildEcommerceProductSchemas } from '../lib/seoSchema';
 import { detectAiReferralSource } from '../lib/conversion';
+import {
+  computeTopicalAuthoritySummary,
+  serializeContentAuthorityToCsv,
+} from '../lib/contentAudit';
 
 function assertNoHeadingSkips(container: HTMLElement) {
   const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
@@ -251,5 +256,34 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     expect(detectAiReferralSource('https://www.perplexity.ai/search/123', '')).toBe('Perplexity');
     expect(detectAiReferralSource('', '?utm_source=chatgpt.com')).toBe('ChatGPT Search');
     expect(detectAiReferralSource('https://www.google.com/', '')).toBeNull();
+  });
+
+  it('renders dedicated BlogArticlePage with BlogPosting schema, author, TOC, and computes Topical Authority CSV', () => {
+    const articleRender = render(
+      <AIEngineProvider>
+        <MemoryRouter initialEntries={['/blog/website-development-cost-in-india-guide']}>
+          <Routes>
+            <Route path="/blog/:slug" element={<BlogArticlePage />} />
+          </Routes>
+        </MemoryRouter>
+      </AIEngineProvider>,
+    );
+
+    expect(document.title).toContain('Yazhven Technologies');
+    expect(document.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe(
+      'article',
+    );
+    const schemaText =
+      document.querySelector('script[data-page-schema="true"]')?.textContent || '';
+    expect(schemaText).toContain('BlogPosting');
+    expect(schemaText).toContain('BreadcrumbList');
+    expect(articleRender.container.innerHTML).toContain('In This Guide');
+    articleRender.unmount();
+
+    const summary = computeTopicalAuthoritySummary();
+    expect(summary.publishedCount).toBeGreaterThanOrEqual(16);
+    expect(summary.coveredPillarsCount).toBeGreaterThanOrEqual(9);
+    const csv = serializeContentAuthorityToCsv(summary.rows);
+    expect(csv).toContain('Title,URL,Content Pillar');
   });
 });

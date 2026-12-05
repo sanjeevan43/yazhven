@@ -40,6 +40,9 @@ const TestimonialsPage = lazy(() =>
 );
 const FAQPage = lazy(() => import('./pages/FAQPage').then((m) => ({ default: m.FAQPage })));
 const BlogPage = lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
+const BlogArticlePage = lazy(() =>
+  import('./pages/BlogArticlePage').then((m) => ({ default: m.BlogArticlePage })),
+);
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
@@ -104,6 +107,8 @@ export const AppRouter: React.FC = () => {
         <Route path="/testimonials" element={<TestimonialsPage />} />
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<BlogArticlePage />} />
         <Route path="/contact" element={<ContactPage />} />
 
         {/* Additional Business Pages */}

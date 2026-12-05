@@ -363,11 +363,58 @@ export function buildBlogSchemas(articles: InsightArticle[]): Record<string, unk
         headline: article.title,
         description: article.excerpt,
         datePublished: article.publishedAt,
+        dateModified: article.updatedAt ?? article.publishedAt,
         articleSection: article.category,
-        url: `${url}#${article.slug}`,
-        author: { '@id': ORGANIZATION_ID },
+        url: toAbsoluteUrl(`/blog/${article.slug}`),
+        author: {
+          '@type': 'Person',
+          name: article.author?.name ?? 'Sanjeeva Moorthy M',
+          url: `${SITE_ORIGIN}/team`,
+        },
         publisher: { '@id': ORGANIZATION_ID },
       })),
+    },
+  ];
+}
+
+export function buildBlogArticleSchemas(article: InsightArticle): Record<string, unknown>[] {
+  const path = `/blog/${article.slug}`;
+  const url = toAbsoluteUrl(path);
+  const imageUrl = article.featuredImage
+    ? toAbsoluteUrl(article.featuredImage)
+    : `${SITE_ORIGIN}/logo/yazhven-logo.png`;
+
+  return [
+    buildBreadcrumbSchema([
+      { name: 'Blog & Insights', path: '/blog' },
+      { name: article.title, path },
+    ]),
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      headline: article.title,
+      description: article.metaDescription ?? article.excerpt,
+      image: imageUrl,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt ?? article.publishedAt,
+      articleSection: article.pillar ?? article.category,
+      keywords: [article.targetKeyword, ...(article.secondaryKeywords ?? [])]
+        .filter(Boolean)
+        .join(', '),
+      inLanguage: 'en-IN',
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': url,
+      },
+      url,
+      author: {
+        '@type': 'Person',
+        name: article.author?.name ?? 'Sanjeeva Moorthy M',
+        jobTitle: article.author?.role ?? 'Founder & Lead Software Architect',
+        url: `${SITE_ORIGIN}/team`,
+        worksFor: { '@id': ORGANIZATION_ID },
+      },
+      publisher: { '@id': ORGANIZATION_ID },
     },
   ];
 }

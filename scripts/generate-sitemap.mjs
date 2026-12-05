@@ -6,6 +6,8 @@ import { dedicatedServicesData } from '../src/data/serviceDetails.ts';
 import { productsData } from '../src/data/products.ts';
 import { projectsData } from '../src/data/projects.ts';
 import { locationLandingsData } from '../src/data/locations.ts';
+import { blogArticlesData } from '../src/data/insightsAndFaq.ts';
+import { getCategorySlug } from '../src/data/contentClusters.ts';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = loadEnv('production', rootDir, 'VITE_');
@@ -39,6 +41,13 @@ const serviceRoutes = dedicatedServicesData.map((service) => `/services/${servic
 const productRoutes = productsData.map((product) => `/products/${product.slug}`);
 const projectRoutes = projectsData.map((project) => `/work/${project.slug}`);
 const locationRoutes = locationLandingsData.map((location) => `/${location.slug}`);
+const publishedArticles = blogArticlesData.filter(
+  (article) => (article.status ?? 'published') === 'published',
+);
+const blogArticleRoutes = publishedArticles.map((article) => `/blog/${article.slug}`);
+const blogCategoryRoutes = Array.from(
+  new Set(publishedArticles.map((article) => `/blog/category/${getCategorySlug(article.category)}`)),
+);
 
 const publicRoutes = [
   ...coreRoutes,
@@ -46,6 +55,8 @@ const publicRoutes = [
   ...productRoutes,
   ...projectRoutes,
   ...locationRoutes,
+  ...blogArticleRoutes,
+  ...blogCategoryRoutes,
 ];
 
 const routes = [...new Set(publicRoutes)].sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));
