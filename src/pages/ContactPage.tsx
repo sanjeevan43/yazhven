@@ -6,6 +6,7 @@ import {
   Clock,
   Mail,
   MapPin,
+  MessageSquare,
   Phone,
   Send,
   ShieldCheck,
@@ -19,6 +20,7 @@ import { ContactFormData, ContactFormErrors, SubmissionResponse } from '../types
 import { validateContactForm } from '../lib/validation';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { getWhatsAppEnquiryUrl, trackConversionEvent } from '../lib/conversion';
 
 export const ContactPage: React.FC = () => {
   usePageMeta(
@@ -176,6 +178,10 @@ export const ContactPage: React.FC = () => {
       setLastSubmittedAt(Date.now());
       setSubmissionResult(data);
       if (data.mode === 'delivered') {
+        void trackConversionEvent('generate_lead', {
+          service_type: formData.projectType,
+          budget_range: formData.budget || 'unspecified',
+        });
         setFormData({
           name: '',
           email: '',
@@ -287,6 +293,31 @@ export const ContactPage: React.FC = () => {
                     </p>
                   </div>
                 </div>
+
+                {(() => {
+                  const whatsappUrl = getWhatsAppEnquiryUrl(
+                    `Hello Yazhven Technologies, I would like to discuss ${formData.projectType}.`,
+                  );
+                  if (!whatsappUrl) return null;
+                  return (
+                    <div className="pt-2 border-t border-slate-100">
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          void trackConversionEvent('whatsapp_click', {
+                            service_type: formData.projectType,
+                          })
+                        }
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                        <span>Chat Directly on WhatsApp</span>
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 

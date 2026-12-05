@@ -65,6 +65,9 @@ const AssistantPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
+const LocationLandingPage = lazy(() =>
+  import('./pages/LocationLandingPage').then((m) => ({ default: m.LocationLandingPage })),
+);
 
 const RouteLoadingFallback = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-3 bg-white">
@@ -110,6 +113,33 @@ export const AppRouter: React.FC = () => {
         <Route path="/cookie-policy" element={<CookiePolicyPage />} />
         <Route path="/client-portal" element={<ClientPortalPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
+
+        {/* Regional India SEO Hub Pages */}
+        <Route
+          path="/software-development-company-chennai"
+          element={<LocationLandingPage slug="software-development-company-chennai" />}
+        />
+        <Route
+          path="/web-development-company-coimbatore"
+          element={<LocationLandingPage slug="web-development-company-coimbatore" />}
+        />
+        <Route
+          path="/website-development-company-bengaluru"
+          element={<LocationLandingPage slug="website-development-company-bengaluru" />}
+        />
+        <Route
+          path="/app-development-company-hyderabad"
+          element={<LocationLandingPage slug="app-development-company-hyderabad" />}
+        />
+        <Route
+          path="/software-development-company-mumbai"
+          element={<LocationLandingPage slug="software-development-company-mumbai" />}
+        />
+        <Route
+          path="/website-development-company-hosur"
+          element={<LocationLandingPage slug="website-development-company-hosur" />}
+        />
+
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

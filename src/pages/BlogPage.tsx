@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, Mail, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, BookOpen, CheckCircle2, Mail, Search } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { FadeUp, PageHeroReveal, ScrollRevealLine } from '../components/animation';
 import { Badge } from '../components/ui/Badge';
@@ -106,7 +107,7 @@ export const BlogPage: React.FC = () => {
                 delay={idx * 0.04}
                 className="bg-white rounded-lg border border-slate-200 p-6 sm:p-7 space-y-4 shadow-xs"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div id={article.slug} className="flex items-center justify-between gap-2">
                   <Badge variant="cyan" size="sm">
                     {article.category}
                   </Badge>
@@ -127,6 +128,20 @@ export const BlogPage: React.FC = () => {
                         <p className="text-xs text-slate-700 leading-relaxed">{sec.body}</p>
                       </div>
                     ))}
+                    {article.relatedLinks && article.relatedLinks.length > 0 && (
+                      <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-3">
+                        {article.relatedLinks.map((rel) => (
+                          <Link
+                            key={rel.to}
+                            to={rel.to}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 hover:underline"
+                          >
+                            <span>{rel.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

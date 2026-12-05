@@ -5,6 +5,7 @@ import { loadEnv } from 'vite';
 import { dedicatedServicesData } from '../src/data/serviceDetails.ts';
 import { productsData } from '../src/data/products.ts';
 import { projectsData } from '../src/data/projects.ts';
+import { locationLandingsData } from '../src/data/locations.ts';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = loadEnv('production', rootDir, 'VITE_');
@@ -37,12 +38,14 @@ const coreRoutes = [
 const serviceRoutes = dedicatedServicesData.map((service) => `/services/${service.slug}`);
 const productRoutes = productsData.map((product) => `/products/${product.slug}`);
 const projectRoutes = projectsData.map((project) => `/work/${project.slug}`);
+const locationRoutes = locationLandingsData.map((location) => `/${location.slug}`);
 
 const publicRoutes = [
   ...coreRoutes,
   ...serviceRoutes,
   ...productRoutes,
   ...projectRoutes,
+  ...locationRoutes,
 ];
 
 const routes = [...new Set(publicRoutes)].sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));

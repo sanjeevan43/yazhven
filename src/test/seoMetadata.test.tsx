@@ -15,6 +15,9 @@ import { WorkPage } from '../pages/WorkPage';
 import { TeamPage } from '../pages/TeamPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { ProjectDetailPage } from '../pages/ProjectDetailPage';
+import { LocationLandingPage } from '../pages/LocationLandingPage';
+import { ServicesPage } from '../pages/ServicesPage';
+import { locationLandingsData } from '../data/locations';
 import { projectsData } from '../data/projects';
 import { formatSeoTitle, trimMetaDescription } from '../hooks/usePageMeta';
 import { buildCategoryCollectionSchema, buildEcommerceProductSchemas } from '../lib/seoSchema';
@@ -204,5 +207,37 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
       items: [{ name: 'Cloud Backup Appliance', path: '/products/cloud-backup-appliance' }],
     });
     expect(JSON.stringify(ecomCategory)).toContain('CollectionPage');
+  });
+
+  it('renders all 6 regional India location landing pages with Service areaServed JSON-LD and ServicesPage links', () => {
+    for (const loc of locationLandingsData) {
+      const { unmount } = render(
+        <AIEngineProvider>
+          <MemoryRouter initialEntries={[`/${loc.slug}`]}>
+            <LocationLandingPage slug={loc.slug} />
+          </MemoryRouter>
+        </AIEngineProvider>,
+      );
+
+      expect(document.title).toContain('Yazhven Technologies');
+      expect(document.title.length).toBeLessThanOrEqual(60);
+      const schemaText =
+        document.querySelector('script[data-page-schema="true"]')?.textContent || '';
+      expect(schemaText).toContain(loc.city);
+      expect(schemaText).toContain('"Service"');
+      expect(schemaText).toContain('"BreadcrumbList"');
+      unmount();
+    }
+
+    const servicesRender = render(
+      <AIEngineProvider>
+        <MemoryRouter initialEntries={['/services']}>
+          <ServicesPage />
+        </MemoryRouter>
+      </AIEngineProvider>,
+    );
+    expect(servicesRender.container.innerHTML).toContain('software-development-company-chennai');
+    expect(servicesRender.container.innerHTML).toContain('website-development-company-bengaluru');
+    servicesRender.unmount();
   });
 });

@@ -8,6 +8,7 @@ import { Badge } from '../components/ui/Badge';
 import { ServiceCard } from '../components/ui/ServiceCard';
 import { servicesData } from '../data/services';
 import { dedicatedServicesData } from '../data/serviceDetails';
+import { indiaCoverageRegions, locationLandingsData } from '../data/locations';
 import { faqCategoriesData } from '../data/insightsAndFaq';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
@@ -190,6 +191,54 @@ export const ServicesPage: React.FC = () => {
               <div key={item.question} className="rounded-md bg-slate-50 border border-slate-200 p-4 space-y-1">
                 <h3 className="text-sm font-bold text-slate-900">{item.question}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </FadeUp>
+
+        {/* India-Wide & Tamil Nadu Regional Coverage */}
+        <FadeUp className="bg-white rounded-lg border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+                India-Wide Remote Delivery
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                Software &amp; Website Engineering Across India
+              </h2>
+            </div>
+            <span className="text-xs text-slate-600">
+              Headquartered in Tamil Nadu · Collaborating remotely with Indian &amp; global teams
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {locationLandingsData.map((loc) => (
+              <Link
+                key={loc.slug}
+                to={`/${loc.slug}`}
+                className="group rounded-md border border-slate-200 bg-slate-50 p-4 space-y-1.5 hover:border-violet-400 hover:bg-white transition-colors"
+              >
+                <span className="text-[11px] font-mono font-semibold text-sky-600">
+                  {loc.city}, {loc.state}
+                </span>
+                <h3 className="text-sm font-bold text-slate-900 group-hover:text-violet-700">
+                  {loc.targetKeyword}
+                </h3>
+                <p className="text-xs text-slate-600 line-clamp-2">{loc.seoDescription}</p>
+              </Link>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            {indiaCoverageRegions.map((group) => (
+              <div key={group.region} className="rounded-md border border-slate-100 bg-[#F8FAFF] p-4 space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                  {group.region}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {group.cities.join(' · ')}
+                </p>
               </div>
             ))}
           </div>

@@ -162,6 +162,7 @@ export interface InsightArticle {
   publishedAt: string;
   excerpt: string;
   sections: { heading: string; body: string }[];
+  relatedLinks?: { label: string; to: string }[];
 }
 
 export const faqCategoriesData: FaqCategory[] = [
@@ -271,6 +272,152 @@ export const faqCategoriesData: FaqCategory[] = [
 ];
 
 export const blogArticlesData: InsightArticle[] = [
+  {
+    slug: 'website-development-cost-in-india-guide',
+    title: 'Website Development Cost in India: Complete Transparent Breakdown',
+    category: 'Web Development',
+    readTime: '6 min read',
+    publishedAt: '2026-12-01',
+    excerpt:
+      'What businesses in India should budget for a fast, SEO-ready company website, custom web application, hosting, and ongoing care.',
+    sections: [
+      {
+        heading: 'Business Website Pricing Tiers in India',
+        body: 'In India, template websites differ sharply from engineered, responsive React sites. At Yazhven Technologies, Basic business websites (3–5 pages with WhatsApp, Google Maps, contact form, and baseline SEO) start at ₹6,000, Professional growth sites (5–10 pages, blog & analytics) start at ₹15,000, and Premium 10–15 page systems start at ₹25,000.',
+      },
+      {
+        heading: 'Factors That Change Final Scope',
+        body: 'Custom web application logic (dashboards starting from ₹15,000), Razorpay/Stripe payment gateways, CMS integrations, custom 3D WebGL visuals, and multi-location SEO pages determine the final engineering milestone plan.',
+      },
+      {
+        heading: 'Avoiding Hidden Ownership Lock-In',
+        body: 'Always confirm that your organization retains full domain registrar access, hosting accounts, source repositories, and Google Analytics ownership from launch day.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Compare Transparent Website Packages', to: '/pricing' },
+      { label: 'Explore Website Development Specs', to: '/services/website-development' },
+    ],
+  },
+  {
+    slug: 'how-to-choose-a-software-development-company-in-india',
+    title: 'How to Choose a Software Development Company in India',
+    category: 'Software Solutions',
+    readTime: '6 min read',
+    publishedAt: '2026-11-28',
+    excerpt:
+      'A technical founder’s checklist for evaluating engineering depth, TypeScript architecture, transparent pricing, and post-launch support across India.',
+    sections: [
+      {
+        heading: 'Look Beyond Pretty Slide Decks',
+        body: 'Inspect live deployed systems, source code structure, mobile Core Web Vitals, and error-handling rigor rather than generic portfolio mockups.',
+      },
+      {
+        heading: 'Verify Concurrency, Validation & SEO Foundations',
+        body: 'Production systems should prove atomic database handling (preventing double bookings or duplicate invoices), clean validation schemas, and semantic HTML built for Google Search discovery.',
+      },
+      {
+        heading: 'Direct Communication with Senior Engineers',
+        body: 'Working directly with the engineers building your database schemas and UI speeds delivery and eliminates costly translation layers.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'View Custom Software Engineering', to: '/services/custom-software-development' },
+      { label: 'Review Our 9-Stage Engineering Process', to: '/process' },
+    ],
+  },
+  {
+    slug: 'custom-software-vs-ready-made-software-india',
+    title: 'Custom Software vs Ready-Made Software for Growing Indian Businesses',
+    category: 'Business Digitalization',
+    readTime: '5 min read',
+    publishedAt: '2026-11-24',
+    excerpt:
+      'Compare per-seat SaaS subscription costs against bespoke billing, inventory, and CRM systems engineered specifically around your workflow.',
+    sections: [
+      {
+        heading: 'When Off-the-Shelf Tools Stop Scaling',
+        body: 'Generic SaaS suites charge recurring per-user fees every month while forcing staff to maintain external spreadsheets for GST rules, dealer pricing, or custom approvals.',
+      },
+      {
+        heading: 'When Bespoke Software Pays Back Fastest',
+        body: 'Once operational teams exceed manual workarounds, custom web software owned outright by your company automates validation, unifies branch reporting, and eliminates recurring per-seat escalation.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Custom Software Development Service', to: '/services/custom-software-development' },
+      { label: 'Chennai Software Engineering Hub', to: '/software-development-company-chennai' },
+    ],
+  },
+  {
+    slug: 'mobile-app-development-cost-india-startups',
+    title: 'Mobile App Development Cost & Architecture Guide for Indian Startups',
+    category: 'Mobile App Development',
+    readTime: '5 min read',
+    publishedAt: '2026-11-21',
+    excerpt:
+      'Plan iOS and Android budgets wisely—understanding API backends, offline queueing, real-time GPS telemetry, and staged MVP releases.',
+    sections: [
+      {
+        heading: 'What Drives Mobile App Cost',
+        body: 'Key cost drivers include authentication roles, offline persistence queues, push notifications, real-time map tracking, payment gateway integration, and whether a synchronized web admin console is required.',
+      },
+      {
+        heading: 'Shipping an MVP Without Technical Debt',
+        body: 'Pair a disciplined mobile release with a modular TypeScript or Firebase backend so v1 ships fast and scales smoothly across Bengaluru, Hyderabad, Mumbai, and Tamil Nadu users.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Mobile App Development Specifications', to: '/services/mobile-application-development' },
+      { label: 'Hyderabad Mobile App Hub', to: '/app-development-company-hyderabad' },
+    ],
+  },
+  {
+    slug: 'how-startups-build-first-saas-product-india',
+    title: 'How Startups Can Build and Launch Their First SaaS Product',
+    category: 'Software Solutions',
+    readTime: '6 min read',
+    publishedAt: '2026-11-19',
+    excerpt:
+      'Step-by-step architecture blueprint for SaaS founders covering multi-tenancy, role permissions, billing hooks, and lean React/Node launches.',
+    sections: [
+      {
+        heading: 'Validate the Single High-Friction Workflow First',
+        body: 'Instead of over-building 30 admin screens, launch a sharp React + TypeScript application that solves one high-value customer pain point reliably.',
+      },
+      {
+        heading: 'Core SaaS Guardrails From Day One',
+        body: 'Include tenant isolation, clean REST/webhook contracts, automated Vitest verification, and fast onboarding UX from sprint one.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Web App & SaaS Engineering', to: '/services/web-application-development' },
+      { label: 'Bengaluru Startup & SaaS Hub', to: '/website-development-company-bengaluru' },
+    ],
+  },
+  {
+    slug: 'business-automation-benefits-eliminating-spreadsheets',
+    title: 'Benefits of Business Automation for SMEs & Shops in India',
+    category: 'Business Digitalization',
+    readTime: '4 min read',
+    publishedAt: '2026-11-12',
+    excerpt:
+      'See how automated validation pipelines, customer portals, and privacy-first AI assistants save hours every week without cloud lock-in.',
+    sections: [
+      {
+        heading: 'Reducing Manual Errors in CSV & Order Handling',
+        body: 'Automated schema validation catches missing phone digits, broken email fields, and duplicate stock entries before corrupt data enters your database.',
+      },
+      {
+        heading: 'Local Browser AI Assistants With Zero API Bills',
+        body: 'Embedding a client-side WebGPU AI assistant lets staff and customers query approved manuals and pricing privately right inside the browser.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'AI & Business Automation Solutions', to: '/services/ai-automation-solutions' },
+      { label: 'OmniFlow Data Validation Case Study', to: '/work/omniflow-mapper' },
+    ],
+  },
   {
     slug: 'running-private-llms-in-browser-with-webgpu',
     title: 'Running Private LLMs Directly in the Browser with WebGPU & WebLLM',

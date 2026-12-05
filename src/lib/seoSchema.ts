@@ -233,6 +233,42 @@ export function buildServiceSchemas(service: DedicatedServiceSpec): Record<strin
   return schemas;
 }
 
+export function buildLocationServiceSchemas(location: {
+  slug: string;
+  city: string;
+  state: string;
+  seoTitle: string;
+  seoDescription: string;
+  targetKeyword: string;
+}): Record<string, unknown>[] {
+  const path = `/${location.slug}`;
+  const url = toAbsoluteUrl(path);
+  return [
+    buildBreadcrumbSchema([
+      { name: 'Services Across India', path: '/services' },
+      { name: `${location.city}, ${location.state}`, path },
+    ]),
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: location.targetKeyword,
+      serviceType: location.targetKeyword,
+      description: location.seoDescription,
+      url,
+      provider: { '@id': ORGANIZATION_ID },
+      areaServed: [
+        { '@type': 'City', name: location.city },
+        { '@type': 'State', name: location.state },
+        { '@type': 'Country', name: 'India' },
+      ],
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: `${SITE_ORIGIN}/contact`,
+      },
+    },
+  ];
+}
+
 export function buildProductSchemas(product: ProductItem): Record<string, unknown>[] {
   const path = `/products/${product.slug}`;
   const url = toAbsoluteUrl(path);
