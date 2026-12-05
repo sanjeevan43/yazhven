@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   FileText,
   FolderOpen,
+  Link2,
   Lock,
   MessageSquare,
+  Plus,
   Receipt,
   Ticket,
 } from 'lucide-react';
@@ -14,6 +17,19 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import {
+  BACKLINK_CSV_HEADERS,
+  computeBacklinkSummary,
+  getTodayIsoDate,
+  loadBacklinkRecords,
+  saveBacklinkRecords,
+  serializeBacklinksToCsv,
+  type BacklinkRecord,
+  type LinkStatus,
+  type LinkType,
+  type RelAttribute,
+  type ResponseStatus,
+} from '../lib/backlinkTracker';
 
 export const ClientPortalPage: React.FC = () => {
   usePageMeta(
@@ -33,11 +49,86 @@ export const ClientPortalPage: React.FC = () => {
     },
   );
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'invoices' | 'files' | 'tickets'>(
-    'dashboard',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links'
+  >('dashboard');
   const [email, setEmail] = useState('');
   const [previewUnlocked, setPreviewUnlocked] = useState(false);
+  const [backlinks, setBacklinks] = useState<BacklinkRecord[]>(loadBacklinkRecords);
+  const [linkFilter, setLinkFilter] = useState<'all' | LinkStatus>('all');
+  const [newDomain, setNewDomain] = useState('');
+  const [newUrl, setNewUrl] = useState('');
+  const [newTarget, setNewTarget] = useState('https://yazhven-f7ec8.web.app/');
+  const [newAnchor, setNewAnchor] = useState('Yazhven Technologies');
+  const [newType, setNewType] = useState<LinkType>('B2B Directory');
+  const [newRel, setNewRel] = useState<RelAttribute>('nofollow');
+
+  const linkSummary = computeBacklinkSummary(backlinks);
+  const filteredBacklinks = backlinks.filter(
+    (row) => linkFilter === 'all' || row.linkStatus === linkFilter,
+  );
+
+  function updateAndSaveBacklinks(next: BacklinkRecord[]) {
+    setBacklinks(next);
+    saveBacklinkRecords(next);
+  }
+
+  function handleAddBacklink(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newDomain.trim() || !newUrl.trim()) return;
+    const today = getTodayIsoDate();
+    const created: BacklinkRecord = {
+      id: `${newDomain.trim().toLowerCase()}-${Date.now()}`,
+      domainName: newDomain.trim(),
+      websiteUrl: newUrl.trim(),
+      contactDetails: 'Manual Outreach Target',
+      outreachDate: today,
+      responseStatus: 'Not Contacted',
+      linkStatus: 'Pending Submission',
+      linkType: newType,
+      targetPage: newTarget.trim() || 'https://yazhven-f7ec8.web.app/',
+      anchorText: newAnchor.trim() || 'Yazhven Technologies',
+      relAttribute: newRel,
+      lastCheckedDate: today,
+      referralTraffic: 0,
+      notes: 'Added in internal workspace tracker.',
+    };
+    updateAndSaveBacklinks([created, ...backlinks]);
+    setNewDomain('');
+    setNewUrl('');
+  }
+
+  function handleCycleStatus(id: string) {
+    const today = getTodayIsoDate();
+    updateAndSaveBacklinks(
+      backlinks.map((item) => {
+        if (item.id !== id) return item;
+        const nextLinkStatus: LinkStatus =
+          item.linkStatus === 'Pending Submission' ? 'Live' : 'Pending Submission';
+        const nextResponse: ResponseStatus =
+          nextLinkStatus === 'Live' ? 'Approved' : 'Outreach Sent';
+        return {
+          ...item,
+          linkStatus: nextLinkStatus,
+          responseStatus: nextResponse,
+          lastCheckedDate: today,
+        };
+      }),
+    );
+  }
+
+  function handleExportCsv() {
+    const csv = serializeBacklinksToCsv(backlinks);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'yazhven-backlink-tracker.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <PageContainer>
@@ -103,6 +194,7 @@ export const ClientPortalPage: React.FC = () => {
                   { id: 'invoices', label: 'Invoices & Payments', icon: Receipt },
                   { id: 'files', label: 'File Sharing', icon: FolderOpen },
                   { id: 'tickets', label: 'Support & Chat', icon: Ticket },
+                  { id: 'seo-links', label: 'Backlink Tracker', icon: Link2 },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -178,6 +270,180 @@ export const ClientPortalPage: React.FC = () => {
                   <Button to="/contact" variant="outline" size="sm">
                     Open Support Request
                   </Button>
+                </div>
+              )}
+
+              {activeTab === 'seo-links' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">
+                        Internal Off-Page SEO &amp; Backlink Tracker (Noindex)
+                      </h2>
+                      <p className="text-xs text-slate-600">
+                        Tracks verified profiles, B2B directories, guest articles, link status, rel attributes, and referral counts locally in browser storage.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="cyan"
+                      size="sm"
+                      leftIcon={<Download className="w-3.5 h-3.5" />}
+                      onClick={handleExportCsv}
+                    >
+                      Export CSV ({BACKLINK_CSV_HEADERS.length} Columns)
+                    </Button>
+                  </div>
+
+                  {/* Summary Strip */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    {[
+                      { label: 'Tracked Targets', value: linkSummary.total },
+                      { label: 'Live Links', value: linkSummary.live },
+                      { label: 'Pending Submissions', value: linkSummary.pending },
+                      { label: 'Tracked Referrals', value: linkSummary.totalReferrals },
+                    ].map((stat) => (
+                      <div key={stat.label} className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                        <div className="text-lg font-extrabold text-violet-700">{stat.value}</div>
+                        <div className="text-[11px] text-slate-600">{stat.label}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Filter Pills */}
+                  <div className="flex flex-wrap gap-2">
+                    {(['all', 'Live', 'Pending Submission'] as const).map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => setLinkFilter(status)}
+                        className={`rounded-sm px-3 py-1 text-xs font-semibold border ${
+                          linkFilter === status
+                            ? 'bg-[#1E1B4B] text-[#38BDF8] border-[#1E1B4B]'
+                            : 'bg-white text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {status === 'all' ? 'All Records' : status}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Add Prospect Form */}
+                  <form
+                    onSubmit={handleAddBacklink}
+                    className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 rounded-md border border-slate-200 bg-slate-50 p-3.5"
+                  >
+                    <input
+                      type="text"
+                      required
+                      value={newDomain}
+                      onChange={(e) => setNewDomain(e.target.value)}
+                      placeholder="Domain (e.g. f6s.com)"
+                      className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                    />
+                    <input
+                      type="url"
+                      required
+                      value={newUrl}
+                      onChange={(e) => setNewUrl(e.target.value)}
+                      placeholder="https://source-url..."
+                      className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                    />
+                    <input
+                      type="text"
+                      value={newTarget}
+                      onChange={(e) => setNewTarget(e.target.value)}
+                      placeholder="Target page URL"
+                      className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                    />
+                    <input
+                      type="text"
+                      value={newAnchor}
+                      onChange={(e) => setNewAnchor(e.target.value)}
+                      placeholder="Anchor text"
+                      className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                    />
+                    <select
+                      aria-label="Link type"
+                      value={newType}
+                      onChange={(e) => setNewType(e.target.value as LinkType)}
+                      className="rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900"
+                    >
+                      <option value="B2B Directory">B2B Directory</option>
+                      <option value="Startup Directory">Startup Directory</option>
+                      <option value="Guest Article">Guest Article</option>
+                      <option value="Digital PR">Digital PR</option>
+                      <option value="Developer Platform">Developer Platform</option>
+                      <option value="Partner / Client Attribution">Partner Attribution</option>
+                    </select>
+                    <div className="flex gap-1.5">
+                      <select
+                        aria-label="Rel attribute"
+                        value={newRel}
+                        onChange={(e) => setNewRel(e.target.value as RelAttribute)}
+                        className="rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900"
+                      >
+                        <option value="follow">follow</option>
+                        <option value="nofollow">nofollow</option>
+                        <option value="sponsored">sponsored</option>
+                      </select>
+                      <button
+                        type="submit"
+                        className="inline-flex items-center justify-center gap-1 rounded bg-[#1E1B4B] px-3 py-1.5 text-xs font-semibold text-[#38BDF8] hover:bg-[#251E54]"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Records Table */}
+                  <div className="overflow-x-auto rounded-md border border-slate-200">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                        <tr>
+                          <th className="p-2.5 font-bold">Domain</th>
+                          <th className="p-2.5 font-bold">Type</th>
+                          <th className="p-2.5 font-bold">Status</th>
+                          <th className="p-2.5 font-bold">Rel</th>
+                          <th className="p-2.5 font-bold">Anchor Text</th>
+                          <th className="p-2.5 font-bold">Last Checked</th>
+                          <th className="p-2.5 font-bold">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {filteredBacklinks.map((row) => (
+                          <tr key={row.id} className="hover:bg-slate-50/70">
+                            <td className="p-2.5 font-mono text-slate-900">{row.domainName}</td>
+                            <td className="p-2.5 text-slate-600">{row.linkType}</td>
+                            <td className="p-2.5">
+                              <span
+                                className={`inline-block rounded-sm px-2 py-0.5 text-[11px] font-semibold ${
+                                  row.linkStatus === 'Live'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-amber-50 text-amber-700'
+                                }`}
+                              >
+                                {row.linkStatus}
+                              </span>
+                            </td>
+                            <td className="p-2.5 font-mono text-slate-600">{row.relAttribute}</td>
+                            <td className="p-2.5 text-slate-700">{row.anchorText}</td>
+                            <td className="p-2.5 font-mono text-slate-500">{row.lastCheckedDate}</td>
+                            <td className="p-2.5">
+                              <button
+                                type="button"
+                                onClick={() => handleCycleStatus(row.id)}
+                                className="text-[11px] font-semibold text-violet-700 hover:underline"
+                              >
+                                Toggle Live
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>
