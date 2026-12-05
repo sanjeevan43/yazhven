@@ -22,6 +22,8 @@ export const SceneFallback: React.FC<SceneFallbackProps> = ({
           <img
             src="/logo/yazhven-logo.png"
             alt="Yazhven 3D Sculpture"
+            width={1024}
+            height={682}
             className="w-full h-full object-contain transform hover:scale-105 transition-transform duration-500"
           />
         </div>

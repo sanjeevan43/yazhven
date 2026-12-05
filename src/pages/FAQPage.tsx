@@ -6,17 +6,14 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { faqCategoriesData } from '../data/insightsAndFaq';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema } from '../lib/seoSchema';
 
 export const FAQPage: React.FC = () => {
   usePageMeta(
     'Frequently Asked Questions (FAQ)',
     'Answers to common questions about Yazhven Technologies, websites, mobile apps, custom software, pricing, hosting, and support.',
     {
-      structuredData: [
-        buildBreadcrumbSchema([{ name: 'FAQ', path: '/faq' }]),
-        buildFaqSchema(faqCategoriesData.flatMap((cat) => cat.items)),
-      ],
+      structuredData: [buildBreadcrumbSchema([{ name: 'FAQ', path: '/faq' }])],
     },
   );
 

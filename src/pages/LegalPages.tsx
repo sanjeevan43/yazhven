@@ -5,6 +5,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { hasAnalyticsConsent, setAnalyticsConsent } from '../lib/analyticsConsent';
 
 const LegalShell: React.FC<{
   badge: string;
@@ -161,7 +162,7 @@ export const CookiePolicyPage: React.FC = () => {
     },
   );
 
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(hasAnalyticsConsent);
 
   return (
     <PageContainer>
@@ -184,11 +185,11 @@ export const CookiePolicyPage: React.FC = () => {
             },
             {
               heading: 'Types & How We Use Them',
-              body: 'We use essential local storage for your in-browser AI conversation history and IndexedDB caching of local WebGPU model weights.',
+              body: 'Essential local storage supports your in-browser AI conversation history and IndexedDB caches local WebGPU model weights. Optional Firebase Analytics and Microsoft Clarity telemetry load only after you enable analytics in your preferences.',
             },
             {
               heading: 'Third-Party Services & Managing Cookies',
-              body: 'You can clear browser storage or disable cookies anytime via your browser privacy settings.',
+              body: 'You can enable or disable optional analytics here at any time. Your choice is stored in this browser; clearing local storage resets it to disabled.',
             },
           ].map((sec) => (
             <StaggerItem key={sec.heading}>
@@ -212,7 +213,13 @@ export const CookiePolicyPage: React.FC = () => {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setAnalyticsEnabled((prev) => !prev)}
+            onClick={() =>
+              setAnalyticsEnabled((previous) => {
+                const next = !previous;
+                setAnalyticsConsent(next);
+                return next;
+              })
+            }
           >
             {analyticsEnabled ? 'Disable Optional Telemetry' : 'Enable Optional Telemetry'}
           </Button>

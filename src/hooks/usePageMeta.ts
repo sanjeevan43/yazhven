@@ -1,12 +1,20 @@
 import { useEffect } from 'react';
 
-export const SITE_ORIGIN = 'https://yazhven-f7ec8.web.app';
+export const SITE_ORIGIN = (import.meta.env.VITE_SITE_URL || 'https://yazhven-f7ec8.web.app').replace(/\/+$/, '');
 const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/logo/yazhven-logo.png`;
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 export interface PageMetaOptions {
   robots?: string;
   ogType?: 'website' | 'article' | 'product' | 'profile';
+  ogImage?: string;
+  ogImageAlt?: string;
+  canonicalPath?: string;
+  keywords?: string;
+  pagination?: {
+    prev?: string;
+    next?: string;
+  };
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -15,7 +23,22 @@ export interface CapturedPageMeta {
   description: string;
   robots?: string;
   ogType?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  canonicalPath?: string;
+  keywords?: string;
+  pagination?: {
+    prev?: string;
+    next?: string;
+  };
   structuredData?: Record<string, unknown>[];
+}
+
+export function resolveSocialImageUrl(ogImage?: string): string {
+  if (!ogImage) return DEFAULT_SOCIAL_IMAGE;
+  if (/^https?:\/\//i.test(ogImage)) return ogImage;
+  const clean = ogImage.startsWith('/') ? ogImage : `/${ogImage}`;
+  return `${SITE_ORIGIN}${clean}`;
 }
 
 let ssrMetaTarget: CapturedPageMeta | null = null;
@@ -85,25 +108,50 @@ function upsertPageSchemaScript(schemas?: Record<string, unknown>[]) {
   }
 }
 
+function upsertLinkTag(rel: string, href?: string) {
+  let el = document.querySelector(`link[rel="${rel}"]`);
+  if (!href) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', rel);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
 function recordSsrMeta(title: string, description: string, options?: PageMetaOptions) {
   if (typeof window === 'undefined' && ssrMetaTarget) {
     ssrMetaTarget.title = title;
     ssrMetaTarget.description = description;
     ssrMetaTarget.robots = options?.robots;
     ssrMetaTarget.ogType = options?.ogType;
+    ssrMetaTarget.ogImage = options?.ogImage ? resolveSocialImageUrl(options.ogImage) : undefined;
+    ssrMetaTarget.ogImageAlt = options?.ogImageAlt;
+    ssrMetaTarget.canonicalPath = options?.canonicalPath;
+    ssrMetaTarget.keywords = options?.keywords;
+    ssrMetaTarget.pagination = options?.pagination;
     ssrMetaTarget.structuredData = normalizeSchemas(options?.structuredData);
   }
 }
 
 /**
  * Sets per-page document title, meta description, robots directive, canonical URL,
- * Open Graph, Twitter Card metadata, and page-specific Schema.org JSON-LD.
+ * Open Graph, Twitter Card metadata, pagination links, and page-specific Schema.org JSON-LD.
  */
 export function usePageMeta(title: string, description: string, options?: PageMetaOptions) {
   const fullTitle = formatSeoTitle(title);
   const metaDescription = trimMetaDescription(description, 140);
   const robots = options?.robots ?? DEFAULT_ROBOTS;
   const ogType = options?.ogType ?? 'website';
+  const socialImage = resolveSocialImageUrl(options?.ogImage);
+  const socialImageAlt = options?.ogImageAlt ?? `${fullTitle} preview image`;
+  const canonicalPath = options?.canonicalPath;
+  const keywords = options?.keywords;
+  const prevPage = options?.pagination?.prev;
+  const nextPage = options?.pagination?.next;
   const schemas = normalizeSchemas(options?.structuredData);
   const serializedSchemas = schemas ? JSON.stringify(schemas) : '';
 
@@ -114,36 +162,59 @@ export function usePageMeta(title: string, description: string, options?: PageMe
 
     document.title = fullTitle;
 
-    const path = typeof window !== 'undefined' ? window.location.pathname : '/';
-    const canonicalUrl = `${SITE_ORIGIN}${path === '/' ? '/' : path.replace(/\/+$/, '')}`;
+    const rawPath = canonicalPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+    const cleanPath = rawPath === '/' ? '/' : `${rawPath.startsWith('/') ? '' : '/'}${rawPath.replace(/\/+$/, '')}`;
+    const canonicalUrl = `${SITE_ORIGIN}${cleanPath}`;
 
     upsertMetaTag('name', 'description', metaDescription);
     upsertMetaTag('name', 'robots', robots);
+    if (keywords) {
+      upsertMetaTag('name', 'keywords', keywords);
+    }
     upsertMetaTag('property', 'og:type', ogType);
     upsertMetaTag('property', 'og:locale', 'en_IN');
     upsertMetaTag('property', 'og:site_name', 'Yazhven Technologies');
     upsertMetaTag('property', 'og:title', fullTitle);
     upsertMetaTag('property', 'og:description', metaDescription);
     upsertMetaTag('property', 'og:url', canonicalUrl);
-    upsertMetaTag('property', 'og:image', DEFAULT_SOCIAL_IMAGE);
+    upsertMetaTag('property', 'og:image', socialImage);
+    upsertMetaTag('property', 'og:image:alt', socialImageAlt);
 
     upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:url', canonicalUrl);
-    upsertMetaTag('name', 'twitter:title', fullTitle);
-    upsertMetaTag('name', 'twitter:description', metaDescription);
-    upsertMetaTag('name', 'twitter:image', DEFAULT_SOCIAL_IMAGE);
+    upsertMetaTargetMeta(fullTitle, metaDescription, socialImage, socialImageAlt);
 
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute('href', canonicalUrl);
+    upsertLinkTag('canonical', canonicalUrl);
+    upsertLinkTag('prev', prevPage ? `${SITE_ORIGIN}${prevPage}` : undefined);
+    upsertLinkTag('next', nextPage ? `${SITE_ORIGIN}${nextPage}` : undefined);
 
     const parsedSchemas = serializedSchemas
       ? (JSON.parse(serializedSchemas) as Record<string, unknown>[])
       : undefined;
     upsertPageSchemaScript(parsedSchemas);
-  }, [fullTitle, metaDescription, robots, ogType, serializedSchemas]);
+  }, [
+    fullTitle,
+    metaDescription,
+    robots,
+    ogType,
+    socialImage,
+    socialImageAlt,
+    canonicalPath,
+    keywords,
+    prevPage,
+    nextPage,
+    serializedSchemas,
+  ]);
+}
+
+function upsertMetaTargetMeta(
+  title: string,
+  description: string,
+  socialImage: string,
+  socialImageAlt: string,
+) {
+  upsertMetaTag('name', 'twitter:title', title);
+  upsertMetaTag('name', 'twitter:description', description);
+  upsertMetaTag('name', 'twitter:image', socialImage);
+  upsertMetaTag('name', 'twitter:image:alt', socialImageAlt);
 }

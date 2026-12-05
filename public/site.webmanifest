@@ -1,0 +1,21 @@
+{
+  "name": "Yazhven Technologies",
+  "short_name": "Yazhven",
+  "description": "Custom websites, web & mobile applications, and privacy-first in-browser AI engineered in Tamil Nadu, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0F14",
+  "theme_color": "#7C3AED",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo/yazhven-logo.png",
+      "sizes": "1024x682",
+      "type": "image/png"
+    }
+  ]
+}

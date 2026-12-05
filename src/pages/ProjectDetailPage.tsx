@@ -20,13 +20,20 @@ export const ProjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const project = projectsData.find((p) => p.slug === slug);
 
+  const projectImage = project ? `/images/projects/${project.id}.jpg` : undefined;
+
   usePageMeta(
     project ? project.title : 'Case Study Not Found',
     project
       ? `${project.tagline} — ${project.solution}`
       : 'The requested project could not be found in our case study archives.',
     project
-      ? { ogType: 'article', structuredData: buildCaseStudySchemas(project) }
+      ? {
+          ogType: 'article',
+          ogImage: projectImage,
+          ogImageAlt: `${project.title} architecture and interface showcase`,
+          structuredData: buildCaseStudySchemas(project, projectImage),
+        }
       : { robots: 'noindex, nofollow' },
   );
 

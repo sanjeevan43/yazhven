@@ -38,7 +38,7 @@ export const PricingPage: React.FC = () => {
   usePageMeta(
     'Website & Software Pricing',
     'Website packages starting at ₹6,000, custom web apps from ₹15,000, and an interactive pricing calculator by Yazhven Technologies, India.',
-    { structuredData: buildPricingSchemas(PRICING_FAQ_ITEMS) },
+    { structuredData: buildPricingSchemas() },
   );
 
   const prefersReduced = useReducedMotion();

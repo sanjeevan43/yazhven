@@ -6,13 +6,14 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { founderProfile, teamDisciplines } from '../data/companyPages';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema, buildPersonSchema, buildWebPageSchema } from '../lib/seoSchema';
 
 export const TeamPage: React.FC = () => {
   usePageMeta(
     'Our Team',
     'Meet the founder and engineering, architecture, and 3D design disciplines behind Yazhven Technologies.',
     {
+      ogType: 'profile',
       structuredData: [
         buildBreadcrumbSchema([{ name: 'Team', path: '/team' }]),
         buildWebPageSchema({
@@ -21,6 +22,13 @@ export const TeamPage: React.FC = () => {
             'Meet the founder and engineering, architecture, and 3D design disciplines behind Yazhven Technologies.',
           path: '/team',
           type: 'ProfilePage',
+        }),
+        buildPersonSchema({
+          name: founderProfile.name,
+          jobTitle: founderProfile.role,
+          description: founderProfile.bio,
+          sameAs: [founderProfile.linkedin, founderProfile.github],
+          path: '/team',
         }),
       ],
     },
@@ -80,6 +88,8 @@ export const TeamPage: React.FC = () => {
               <img
                 src="/logo/yazhven-sculpture.png"
                 alt="Yazhven Crest"
+                width={1015}
+                height={536}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-contain"

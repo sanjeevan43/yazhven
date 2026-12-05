@@ -1,5 +1,12 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
-import { getAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics';
+import {
+  getAnalytics,
+  isSupported,
+  logEvent,
+  setAnalyticsCollectionEnabled,
+  type Analytics,
+} from 'firebase/analytics';
+import { ANALYTICS_CONSENT_EVENT, hasAnalyticsConsent } from './analyticsConsent';
 
 export const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyAEy1zZ_7tw5_5hqRLJjGmMVIylhboll8g',
@@ -15,6 +22,7 @@ export const firebaseConfig = {
 let cachedApp: FirebaseApp | null = null;
 let cachedAnalytics: Analytics | null = null;
 let analyticsInitPromise: Promise<Analytics | null> | null = null;
+let analyticsConsentListenerAdded = false;
 
 /**
  * Returns the singleton Firebase App instance.
@@ -39,6 +47,13 @@ export function initFirebaseAnalytics(): Promise<Analytics | null> {
     .then((supported) => {
       if (!supported) return null;
       cachedAnalytics = getAnalytics(getFirebaseApp());
+      setAnalyticsCollectionEnabled(cachedAnalytics, hasAnalyticsConsent());
+      if (!analyticsConsentListenerAdded) {
+        window.addEventListener(ANALYTICS_CONSENT_EVENT, () => {
+          if (cachedAnalytics) setAnalyticsCollectionEnabled(cachedAnalytics, hasAnalyticsConsent());
+        });
+        analyticsConsentListenerAdded = true;
+      }
       return cachedAnalytics;
     })
     .catch(() => null);

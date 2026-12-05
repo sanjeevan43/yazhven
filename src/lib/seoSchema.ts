@@ -2,7 +2,7 @@ import { InsightArticle } from '../data/insightsAndFaq';
 import { DedicatedServiceSpec } from '../data/serviceDetails';
 import { ProductItem, ProjectItem } from '../types';
 
-export const SITE_ORIGIN = 'https://yazhven-f7ec8.web.app';
+export const SITE_ORIGIN = (import.meta.env.VITE_SITE_URL || 'https://yazhven-f7ec8.web.app').replace(/\/+$/, '');
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
@@ -20,6 +20,144 @@ function toAbsoluteUrl(path: string): string {
   if (path === '/') return `${SITE_ORIGIN}/`;
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${SITE_ORIGIN}${clean.replace(/\/+$/, '')}`;
+}
+
+export interface EcommerceProductSeoInput {
+  name: string;
+  description: string;
+  slug: string;
+  category: string;
+  image?: string;
+  sku?: string;
+  brandName?: string;
+  availability?: 'InStock' | 'OutOfStock' | 'PreOrder' | 'Discontinued';
+  price?: string | number;
+  priceCurrency?: string;
+  pathPrefix?: string;
+}
+
+export interface EcommerceCategorySeoInput {
+  name: string;
+  description: string;
+  path: string;
+  items?: { name: string; path: string }[];
+}
+
+export function mapAvailabilityToSchemaUrl(
+  availability?: EcommerceProductSeoInput['availability'],
+): string {
+  switch (availability) {
+    case 'PreOrder':
+      return 'https://schema.org/PreOrder';
+    case 'OutOfStock':
+      return 'https://schema.org/OutOfStock';
+    case 'Discontinued':
+      return 'https://schema.org/Discontinued';
+    default:
+      return 'https://schema.org/InStock';
+  }
+}
+
+export function buildPersonSchema(person: {
+  name: string;
+  jobTitle: string;
+  description: string;
+  sameAs?: string[];
+  path?: string;
+}): Record<string, unknown> {
+  return {
+    '@type': 'Person',
+    name: person.name,
+    jobTitle: person.jobTitle,
+    description: person.description,
+    url: person.path ? toAbsoluteUrl(person.path) : `${SITE_ORIGIN}/team`,
+    worksFor: { '@id': ORGANIZATION_ID },
+    ...(person.sameAs && person.sameAs.length > 0 ? { sameAs: person.sameAs } : {}),
+  };
+}
+
+export function buildCategoryCollectionSchema(
+  input: EcommerceCategorySeoInput,
+): Record<string, unknown>[] {
+  const url = toAbsoluteUrl(input.path);
+  return [
+    buildBreadcrumbSchema([{ name: input.name, path: input.path }]),
+    {
+      '@type': 'CollectionPage',
+      '@id': `${url}#collection`,
+      url,
+      name: input.name,
+      description: input.description,
+      isPartOf: { '@id': WEBSITE_ID },
+      ...(input.items && input.items.length > 0
+        ? {
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: input.items.map((item, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                name: item.name,
+                url: toAbsoluteUrl(item.path),
+              })),
+            },
+          }
+        : {}),
+    },
+  ];
+}
+
+export function buildEcommerceProductSchemas(
+  input: EcommerceProductSeoInput,
+): Record<string, unknown>[] {
+  const basePrefix = (input.pathPrefix ?? '/products').replace(/\/+$/, '');
+  const path = `${basePrefix}/${input.slug}`;
+  const url = toAbsoluteUrl(path);
+  const imageUrl = input.image
+    ? /^https?:\/\//i.test(input.image)
+      ? input.image
+      : toAbsoluteUrl(input.image)
+    : `${SITE_ORIGIN}/logo/yazhven-logo.png`;
+
+  const offer: Record<string, unknown> | undefined =
+    input.price !== undefined && input.priceCurrency
+      ? {
+          '@type': 'Offer',
+          url,
+          priceCurrency: input.priceCurrency,
+          price: String(input.price),
+          availability: mapAvailabilityToSchemaUrl(input.availability),
+          seller: { '@id': ORGANIZATION_ID },
+        }
+      : input.availability
+      ? {
+          '@type': 'Offer',
+          url,
+          availability: mapAvailabilityToSchemaUrl(input.availability),
+          seller: { '@id': ORGANIZATION_ID },
+        }
+      : undefined;
+
+  return [
+    buildBreadcrumbSchema([
+      { name: 'Products', path: basePrefix || '/products' },
+      { name: input.name, path },
+    ]),
+    {
+      '@type': 'Product',
+      '@id': `${url}#product`,
+      name: input.name,
+      description: input.description,
+      category: input.category,
+      image: [imageUrl],
+      url,
+      brand: {
+        '@type': 'Brand',
+        name: input.brandName ?? 'Yazhven Technologies',
+      },
+      ...(input.sku ? { sku: input.sku } : {}),
+      ...(offer ? { offers: offer } : {}),
+    },
+  ];
 }
 
 export function buildBreadcrumbSchema(items: BreadcrumbEntry[]): Record<string, unknown> {
@@ -92,16 +230,19 @@ export function buildServiceSchemas(service: DedicatedServiceSpec): Record<strin
     },
   ];
 
-  if (service.faqs.length > 0) {
-    schemas.push(buildFaqSchema(service.faqs));
-  }
-
   return schemas;
 }
 
 export function buildProductSchemas(product: ProductItem): Record<string, unknown>[] {
   const path = `/products/${product.slug}`;
   const url = toAbsoluteUrl(path);
+  const availability =
+    product.status === 'In Development'
+      ? 'PreOrder'
+      : product.status === 'Available'
+      ? 'InStock'
+      : undefined;
+
   return [
     buildBreadcrumbSchema([
       { name: 'Products', path: '/products' },
@@ -119,12 +260,36 @@ export function buildProductSchemas(product: ProductItem): Record<string, unknow
       publisher: { '@id': ORGANIZATION_ID },
       featureList: product.features,
     },
+    {
+      '@type': 'Product',
+      '@id': `${url}#product`,
+      name: product.name,
+      category: product.category,
+      description: product.shortDescription,
+      image: [`${SITE_ORIGIN}/logo/yazhven-logo.png`],
+      url,
+      brand: { '@type': 'Brand', name: 'Yazhven Technologies' },
+      ...(availability
+        ? {
+            offers: {
+              '@type': 'Offer',
+              url,
+              availability: mapAvailabilityToSchemaUrl(availability),
+              seller: { '@id': ORGANIZATION_ID },
+            },
+          }
+        : {}),
+    },
   ];
 }
 
-export function buildCaseStudySchemas(project: ProjectItem): Record<string, unknown>[] {
+export function buildCaseStudySchemas(
+  project: ProjectItem,
+  imagePath?: string,
+): Record<string, unknown>[] {
   const path = `/work/${project.slug}`;
   const url = toAbsoluteUrl(path);
+  const imageUrl = imagePath ? toAbsoluteUrl(imagePath) : `${SITE_ORIGIN}/images/projects/${project.id}.jpg`;
   return [
     buildBreadcrumbSchema([
       { name: 'Work', path: '/work' },
@@ -135,6 +300,7 @@ export function buildCaseStudySchemas(project: ProjectItem): Record<string, unkn
       '@id': `${url}#article`,
       headline: project.title,
       description: `${project.tagline} ${project.solution}`,
+      image: imageUrl,
       url,
       articleSection: project.category,
       author: { '@id': ORGANIZATION_ID },
@@ -170,7 +336,7 @@ export function buildBlogSchemas(articles: InsightArticle[]): Record<string, unk
   ];
 }
 
-export function buildPricingSchemas(faqs: FaqEntry[]): Record<string, unknown>[] {
+export function buildPricingSchemas(): Record<string, unknown>[] {
   const url = toAbsoluteUrl('/pricing');
   return [
     buildBreadcrumbSchema([{ name: 'Pricing', path: '/pricing' }]),
@@ -224,6 +390,5 @@ export function buildPricingSchemas(faqs: FaqEntry[]): Record<string, unknown>[]
         ],
       },
     },
-    buildFaqSchema(faqs),
   ];
 }

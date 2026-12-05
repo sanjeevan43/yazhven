@@ -12,8 +12,12 @@ import { AboutPage } from '../pages/AboutPage';
 import { AssistantPage } from '../pages/AssistantPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { WorkPage } from '../pages/WorkPage';
+import { TeamPage } from '../pages/TeamPage';
+import { ProductDetailPage } from '../pages/ProductDetailPage';
+import { ProjectDetailPage } from '../pages/ProjectDetailPage';
 import { projectsData } from '../data/projects';
 import { formatSeoTitle, trimMetaDescription } from '../hooks/usePageMeta';
+import { buildCategoryCollectionSchema, buildEcommerceProductSchemas } from '../lib/seoSchema';
 
 function assertNoHeadingSkips(container: HTMLElement) {
   const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
@@ -26,7 +30,7 @@ function assertNoHeadingSkips(container: HTMLElement) {
 }
 
 describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
-  it('provides llms.txt, llms-full.txt, robots.txt with AI crawlers, and sitemap.xml with lastmod', () => {
+  it('provides llms.txt, llms-full.txt, robots.txt with AI crawlers, and public sitemap routes', () => {
     const publicDir = path.resolve(process.cwd(), 'public');
     const llms = fs.readFileSync(path.join(publicDir, 'llms.txt'), 'utf8');
     const llmsFull = fs.readFileSync(path.join(publicDir, 'llms-full.txt'), 'utf8');
@@ -38,10 +42,11 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     expect(robots).toContain('OAI-SearchBot');
     expect(robots).toContain('PerplexityBot');
     expect(robots).toContain('Sitemap: https://yazhven-f7ec8.web.app/sitemap.xml');
-    expect(sitemap).toContain('<lastmod>');
+    expect(sitemap).toContain('https://yazhven-f7ec8.web.app/services/website-development');
+    expect(sitemap).not.toContain('/client-portal');
   });
 
-  it('injects Service, BreadcrumbList, and FAQPage JSON-LD on ServiceDetailPage', () => {
+  it('injects Service and BreadcrumbList JSON-LD on ServiceDetailPage', () => {
     render(
       <AIEngineProvider>
         <MemoryRouter initialEntries={['/services/website-development']}>
@@ -58,10 +63,10 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     const types = parsed['@graph'].map((n: { '@type': string }) => n['@type']);
     expect(types).toContain('BreadcrumbList');
     expect(types).toContain('Service');
-    expect(types).toContain('FAQPage');
+    expect(types).not.toContain('FAQPage');
   });
 
-  it('injects OfferCatalog and FAQPage JSON-LD on PricingPage', () => {
+  it('injects OfferCatalog JSON-LD on PricingPage without ineligible FAQ rich-result markup', () => {
     render(
       <AIEngineProvider>
         <MemoryRouter>
@@ -75,7 +80,7 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     const parsed = JSON.parse(schemaScript!.textContent || '{}');
     const types = parsed['@graph'].map((n: { '@type': string }) => n['@type']);
     expect(types).toContain('BreadcrumbList');
-    expect(types).toContain('FAQPage');
+    expect(types).not.toContain('FAQPage');
     expect(JSON.stringify(parsed)).toContain('OfferCatalog');
   });
 
@@ -135,5 +140,69 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
       assertNoHeadingSkips(container);
       unmount();
     }
+  });
+
+  it('injects Person schema on TeamPage, per-project social image on ProjectDetailPage, Product schema on ProductDetailPage, and supports e-commerce helpers', () => {
+    const teamRender = render(
+      <AIEngineProvider>
+        <MemoryRouter initialEntries={['/team']}>
+          <TeamPage />
+        </MemoryRouter>
+      </AIEngineProvider>,
+    );
+    const teamSchema = JSON.parse(
+      document.querySelector('script[data-page-schema="true"]')?.textContent || '{}',
+    );
+    expect(teamSchema['@graph'].map((n: { '@type': string }) => n['@type'])).toContain('Person');
+    teamRender.unmount();
+
+    const projectRender = render(
+      <AIEngineProvider>
+        <MemoryRouter initialEntries={['/work/omniflow-mapper']}>
+          <Routes>
+            <Route path="/work/:slug" element={<ProjectDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AIEngineProvider>,
+    );
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toContain(
+      '/images/projects/omniflow-mapper.jpg',
+    );
+    projectRender.unmount();
+
+    const productRender = render(
+      <AIEngineProvider>
+        <MemoryRouter initialEntries={['/products/omniflow']}>
+          <Routes>
+            <Route path="/products/:slug" element={<ProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AIEngineProvider>,
+    );
+    const productSchema = JSON.parse(
+      document.querySelector('script[data-page-schema="true"]')?.textContent || '{}',
+    );
+    expect(productSchema['@graph'].map((n: { '@type': string }) => n['@type'])).toContain('Product');
+    productRender.unmount();
+
+    const ecomProduct = buildEcommerceProductSchemas({
+      name: 'Cloud Backup Appliance',
+      description: 'Hardware appliance with encrypted cloud snapshots.',
+      slug: 'cloud-backup-appliance',
+      category: 'Storage Hardware',
+      image: '/images/projects/omniflow-mapper.jpg',
+      availability: 'InStock',
+      price: 24999,
+      priceCurrency: 'INR',
+    });
+    expect(JSON.stringify(ecomProduct)).toContain('https://schema.org/InStock');
+
+    const ecomCategory = buildCategoryCollectionSchema({
+      name: 'Storage Hardware',
+      description: 'Enterprise storage appliances and backup units.',
+      path: '/categories/storage-hardware',
+      items: [{ name: 'Cloud Backup Appliance', path: '/products/cloud-backup-appliance' }],
+    });
+    expect(JSON.stringify(ecomCategory)).toContain('CollectionPage');
   });
 });

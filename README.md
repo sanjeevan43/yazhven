@@ -129,6 +129,14 @@ npm test
 npm run build
 ```
 
+### Search and Analytics Setup
+- Set `VITE_SITE_URL` to the verified production origin before building. If omitted, canonical URLs and the generated sitemap use `https://yazhven-f7ec8.web.app`.
+- Add the verification values issued by Google Search Console and Bing Webmaster Tools as `VITE_GOOGLE_SITE_VERIFICATION` and `VITE_BING_SITE_VERIFICATION`. The build emits those meta tags only when values are configured.
+- Set `VITE_FIREBASE_MEASUREMENT_ID` to the GA4 web stream measurement ID when analytics is configured. Firebase Analytics records SPA page views only after a visitor enables analytics on the Cookie Policy page.
+- Set `VITE_CLARITY_PROJECT_ID` to the Microsoft Clarity project ID to enable Clarity. It loads once and only after the same analytics opt-in.
+- `npm run build` generates `public/sitemap.xml`, prerenders public and noindex utility routes, and writes `reports/seo-audit.md`. After verifying the production domain, submit `https://<production-origin>/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+- Run `npm run seo:audit` after a production build to refresh the static audit. Use PageSpeed Insights or Lighthouse against the deployed site for performance data; the local audit does not claim Core Web Vitals results.
+
 ---
 
 ## 7. How to Update Content & Data

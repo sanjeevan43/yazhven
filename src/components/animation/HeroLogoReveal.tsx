@@ -70,6 +70,8 @@ export const HeroLogoReveal: React.FC<HeroLogoRevealProps> = ({
         <img
           src="/logo/yazhven-sculpture.png"
           alt="Yazhven Technologies 3D Logo"
+          width={1015}
+          height={536}
           className="h-44 sm:h-60 lg:h-72 w-auto object-contain drop-shadow-[0_24px_60px_rgba(34,211,238,0.45)] select-none"
         />
       </motion.div>

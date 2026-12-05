@@ -20,6 +20,7 @@ export const ClientPortalPage: React.FC = () => {
     'Client Portal (Preview)',
     'Upcoming Yazhven Technologies Client Portal for project dashboards, milestone tracking, invoices, files, and support tickets.',
     {
+      robots: 'noindex, nofollow',
       structuredData: [
         buildBreadcrumbSchema([{ name: 'Client Portal', path: '/client-portal' }]),
         buildWebPageSchema({
