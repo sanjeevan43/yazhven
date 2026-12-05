@@ -315,25 +315,21 @@ export const ScrollDepthReveal: React.FC<{
   className?: string;
 }> = ({ children, className = '' }) => {
   const prefersReduced = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'start 0.58'],
-  });
-  const smooth = useSpring(scrollYProgress, SPRING_SMOOTH);
-  const scale = useTransform(smooth, [0, 1], [0.96, 1]);
-  const y = useTransform(smooth, [0, 1], [28, 0]);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <div ref={ref} className={className}>
-      <motion.div style={{ scale, y }} className="will-change-transform">
-        {children}
-      </motion.div>
-    </div>
+    <motion.div
+      initial={{ opacity: 0.94, y: 22, scale: 0.975 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+      className={`${className} will-change-transform`}
+    >
+      {children}
+    </motion.div>
   );
 };
 

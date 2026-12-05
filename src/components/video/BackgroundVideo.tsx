@@ -33,9 +33,33 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
   const ambientCanvasRef = useRef<HTMLCanvasElement>(null);
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [videoReadyToFetch, setVideoReadyToFetch] = useState(false);
   const [palette, setPalette] = useState<DynamicPalette>(DEFAULT_PALETTE);
   const prefersReducedMotion = useReducedMotion();
   const viewport = useViewportProfile();
+
+  // Defer 9.5MB hero video streaming until after initial paint & hydration so critical CSS/JS/fonts load uncontended
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    let timer = 0;
+    const scheduleVideo = () => {
+      timer = window.setTimeout(() => setVideoReadyToFetch(true), 1800);
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleVideo();
+    } else {
+      window.addEventListener('load', scheduleVideo, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener('load', scheduleVideo);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [prefersReducedMotion]);
 
   // Ensure muted + defaultMuted are enforced directly on the DOM element for reliable autoplay
   useEffect(() => {
@@ -45,6 +69,8 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
+
+    if (!videoReadyToFetch) return;
 
     if (video.readyState >= 1) {
       setIsLoaded(true);
@@ -69,7 +95,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     };
 
     attemptPlay();
-  }, [src]);
+  }, [src, videoReadyToFetch]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -85,7 +111,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
 
   // Dynamic pixel sampling & adaptive ambient canvas (paused off-screen to avoid main-thread layout thrash)
   useEffect(() => {
-    if (prefersReducedMotion || hasError) return;
+    if (!videoReadyToFetch || prefersReducedMotion || hasError) return;
     const video = videoRef.current;
     const canvas = ambientCanvasRef.current;
     if (!video || !canvas) return;
@@ -166,7 +192,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       window.clearTimeout(startTimer);
       if (intervalId) window.clearInterval(intervalId);
     };
-  }, [prefersReducedMotion, hasError, viewport.sampleResolution, viewport.tier]);
+  }, [videoReadyToFetch, prefersReducedMotion, hasError, viewport.sampleResolution, viewport.tier]);
 
   const isCompactPortrait =
     viewport.isPortrait && (viewport.tier === 'phone' || viewport.tier === 'tablet');
@@ -200,11 +226,10 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
           ref={videoRef}
           src={src}
           poster={poster}
-          autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={videoReadyToFetch ? 'metadata' : 'none'}
           onLoadedMetadata={() => setIsLoaded(true)}
           onLoadedData={() => setIsLoaded(true)}
           onCanPlay={() => {
