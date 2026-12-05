@@ -163,6 +163,12 @@ function injectIntoTemplate(templateHtml, route, appHtml, meta) {
   }
 
   let extraHeadTags = '';
+  if (route === '/') {
+    extraHeadTags +=
+      '    <link rel="preload" as="image" href="/posters/hero-video-poster-mobile.webp" media="(max-width: 767px)" fetchpriority="high" />\n';
+    extraHeadTags +=
+      '    <link rel="preload" as="image" href="/posters/hero-video-poster.webp" media="(min-width: 768px)" fetchpriority="high" />\n';
+  }
   if (meta.keywords) {
     extraHeadTags += `    <meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}" />\n`;
   }

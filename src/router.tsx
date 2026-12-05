@@ -107,6 +107,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/testimonials" element={<TestimonialsPage />} />
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/category" element={<BlogPage />} />
         <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
         <Route path="/contact" element={<ContactPage />} />

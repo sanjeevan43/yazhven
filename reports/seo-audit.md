@@ -6,10 +6,12 @@ Audited 69 sitemap pages. 0 open finding(s): 0 high, 0 medium, 0 low.
 
 ## Checks that passed
 
-- Sitemap is well-formed XML
-- robots.txt exists and points to the configured sitemap
+- Sitemap is well-formed XML (69 canonical URLs with YYYY-MM-DD lastmod)
+- robots.txt exists, allows assets/public routes, and points to the configured sitemap
 - Client portal is prerendered with noindex and excluded from the sitemap
-- Branded 404 page is present for static hosting
+- Branded 404.html page is present with noindex
+- Firebase Hosting enforces cleanUrls, trailingSlash: false, 301 canonical redirects, and 6/6 security/X-Robots-Tag headers
+- Zero private server secrets detected across built client bundles
 - Unnecessary redirect links check across 69 pages: Passed
 - Heading hierarchy, unique titles/descriptions, semantic <main>, canonicals, and JSON-LD across 69 pages
 
