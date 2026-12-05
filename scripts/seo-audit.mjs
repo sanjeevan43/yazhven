@@ -122,7 +122,57 @@ for (const route of sitemapRoutes) {
     if (!isKnownRoute && !fs.existsSync(assetPath)) addIssue('Broken internal link', url, 'Medium', `Link target ${targetPath} is neither a generated page nor a file in dist.`, 'Fix the href or add the intended public route to the build route list.');
     else if (isKnownRoute && targetPath !== '/404') internalPaths.push(targetPath);
   }
-  pageData.push({ route, url, title, description, links: internalPaths });
+  const wordCount = (
+    html
+      .match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]
+      ?.replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ')
+      .filter(Boolean).length || 0
+  );
+  const imgAltMissing = images.filter((image) => !/\balt\s*=/.test(image)).length;
+  const imgDimMissing = images.filter(
+    (image) => !/\bwidth\s*=/.test(image) || !/\bheight\s*=/.test(image),
+  ).length;
+  const canonicalValid = Boolean(canonical) && new URL(decode(canonical), siteOrigin).href === url;
+  const schemaTypes = scripts
+    .flatMap(([, json]) => {
+      try {
+        const parsed = JSON.parse(json);
+        const nodes = parsed['@graph'] ? parsed['@graph'] : [parsed];
+        return nodes.map((n) => (Array.isArray(n['@type']) ? n['@type'].join('+') : n['@type']));
+      } catch {
+        return ['Invalid'];
+      }
+    })
+    .filter(Boolean);
+  const kwMeta = metaContent(html, 'name', 'keywords');
+  const primaryKeyword =
+    (kwMeta ? kwMeta.split(',')[0].trim() : '') ||
+    (route === '/'
+      ? 'Software & AI Development Studio India'
+      : decode(title).replace(/\s*\|\s*Yazhven Technologies$/i, '').trim());
+  const h1Sequential = headingLevels.every(
+    (lvl, idx) => idx === 0 || lvl <= headingLevels[idx - 1] + 1,
+  );
+
+  pageData.push({
+    route,
+    url,
+    title: decode(title),
+    description: decode(description),
+    primaryKeyword,
+    h1Count: h1s.length,
+    h1Sequential,
+    wordCount,
+    imgCount: images.length,
+    imgAltMissing,
+    imgDimMissing,
+    canonicalValid,
+    schemaTypes,
+    links: internalPaths,
+  });
 }
 
 for (const [title, urls] of titlePages) if (urls.length > 1) for (const url of urls) addIssue('Duplicate page title', url, 'Medium', `The title “${title}” is also used by ${urls.filter((other) => other !== url).join(', ')}.`, 'Write a distinct page title that describes the page content.');
@@ -178,4 +228,37 @@ const lines = [
 ];
 fs.mkdirSync(path.dirname(reportPath), { recursive: true });
 fs.writeFileSync(reportPath, lines.join('\n'));
-console.log(`[seo-audit] Audited ${pageData.length} sitemap pages: ${issues.length} finding(s) (${counts.High} high, ${counts.Medium} medium, ${counts.Low} low). Report: reports/seo-audit.md`);
+
+const onPageReportPath = path.join(rootDir, 'reports', 'on-page-seo-report.md');
+const onPageLines = [
+  '# Page-by-Page On-Page SEO Audit Dashboard',
+  '',
+  `Generated from ${pageData.length} pre-rendered public HTML pages for ${siteOrigin}.`,
+  '',
+  '| URL | Primary Keyword | SEO Title | Meta Description | H1 Status | Content Status | Image ALT Status | Canonical Status | Schema Status | Internal Link Status | Identified Issues | Recommended Improvements |',
+  '|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ...pageData.map((p) => {
+    const pageIssues = issues.filter((i) => i.url === p.url);
+    const h1Status = p.h1Count === 1 && p.h1Sequential ? '1 H1 · Sequential' : `Issues (${p.h1Count} H1)`;
+    const contentStatus = p.wordCount >= 180 ? `Deep (${p.wordCount}w)` : `Concise (${p.wordCount}w)`;
+    const imgStatus =
+      p.imgAltMissing === 0 && p.imgDimMissing === 0
+        ? `OK (${p.imgCount} imgs)`
+        : `Missing alt:${p.imgAltMissing} dim:${p.imgDimMissing}`;
+    const canonicalStatus = p.canonicalValid ? 'Self-Canonical OK' : 'Mismatch';
+    const schemaStatus = p.schemaTypes.length > 0 ? [...new Set(p.schemaTypes)].join(', ') : 'Missing';
+    const inboundCount = pageData.filter((other) => other.links.includes(p.route)).length;
+    const linkStatus = `${p.links.length} out / ${inboundCount} in`;
+    const issueSummary =
+      pageIssues.length > 0 ? pageIssues.map((i) => i.name).join('; ') : 'None';
+    const recSummary =
+      pageIssues.length > 0
+        ? pageIssues.map((i) => i.fix).join('; ')
+        : 'Monitor Search Console CTR & refresh seasonally';
+
+    return `| ${p.route} | ${p.primaryKeyword.replaceAll('|', '\\|')} | ${p.title.replaceAll('|', '\\|')} | ${p.description.replaceAll('|', '\\|')} | ${h1Status} | ${contentStatus} | ${imgStatus} | ${canonicalStatus} | ${schemaStatus} | ${linkStatus} | ${issueSummary.replaceAll('|', '\\|')} | ${recSummary.replaceAll('|', '\\|')} |`;
+  }),
+  '',
+];
+fs.writeFileSync(onPageReportPath, onPageLines.join('\n'));
+console.log(`[seo-audit] Audited ${pageData.length} sitemap pages: ${issues.length} finding(s) (${counts.High} high, ${counts.Medium} medium, ${counts.Low} low). Reports: reports/seo-audit.md & reports/on-page-seo-report.md`);

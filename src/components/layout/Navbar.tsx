@@ -56,9 +56,10 @@ export const Navbar: React.FC = () => {
             <div className="relative h-11 sm:h-12 px-2.5 py-1 rounded-lg border border-violet-200/80 bg-white flex items-center justify-center overflow-hidden shadow-[0_4px_20px_rgba(56,189,248,0.18)] transition-all duration-200 group-hover:scale-[1.03] group-hover:border-sky-400 group-hover:shadow-[0_6px_26px_rgba(124,58,237,0.28)]">
               <img
                 src="/logo/yazhven-logo-sm.webp"
-                alt=""
+                alt="Yazhven Technologies"
                 width={57}
                 height={38}
+                loading="eager"
                 decoding="async"
                 className="h-full w-auto object-contain"
               />

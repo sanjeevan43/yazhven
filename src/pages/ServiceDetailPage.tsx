@@ -6,6 +6,7 @@ import { FadeUp, PageHeroReveal, StaggerGrid, StaggerItem } from '../components/
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { dedicatedServicesData } from '../data/serviceDetails';
+import { blogArticlesData } from '../data/insightsAndFaq';
 import { projectsData } from '../data/projects';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildServiceSchemas } from '../lib/seoSchema';
@@ -29,16 +30,41 @@ export const ServiceDetailPage: React.FC = () => {
     return <NotFoundPage />;
   }
 
+  const serviceBlogGuides = blogArticlesData
+    .filter(
+      (a) =>
+        (a.status ?? 'published') === 'published' &&
+        (a.pillar?.toLowerCase() === service.title.toLowerCase() ||
+          a.relatedLinks?.some((l) => l.to === `/services/${service.slug}`)),
+    )
+    .slice(0, 2);
+
+  const peerServices = dedicatedServicesData
+    .filter((item) => item.slug !== service.slug)
+    .slice(0, 3);
+
   return (
     <PageContainer>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <Link to="/" className="hover:text-violet-700 font-medium">
+              Home
+            </Link>
+            <span>/</span>
+            <Link to="/services" className="hover:text-violet-700 font-medium">
+              Services
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-slate-900">{service.shortTitle}</span>
+          </nav>
+
           <Link
             to="/services"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] hover:text-[#0E7490] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to All Services</span>
+            <span>All Services</span>
           </Link>
         </div>
 
@@ -246,6 +272,65 @@ export const ServiceDetailPage: React.FC = () => {
                   </span>
                 </Link>
               ))}
+          </div>
+        </FadeUp>
+
+        {/* Related Services & Topic Cluster Guides */}
+        <FadeUp className="bg-white rounded-lg border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+              Related Capabilities &amp; Technical Guides
+            </h2>
+            <Link to="/blog" className="text-xs font-bold text-sky-600 hover:underline">
+              Browse All Guides →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                Complementary Engineering Services
+              </h3>
+              <ul className="space-y-2">
+                {peerServices.map((peer) => (
+                  <li key={peer.slug}>
+                    <Link
+                      to={`/services/${peer.slug}`}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-violet-700 hover:underline"
+                    >
+                      <span>{peer.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                Related Pricing &amp; Architecture Guides
+              </h3>
+              <ul className="space-y-2">
+                {serviceBlogGuides.map((guide) => (
+                  <li key={guide.slug}>
+                    <Link
+                      to={`/blog/${guide.slug}`}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sky-700 hover:underline"
+                    >
+                      <span>{guide.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    to="/pricing"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:text-violet-700 hover:underline"
+                  >
+                    <span>Transparent Packages &amp; Custom Calculator (₹6,000+)</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </FadeUp>
 

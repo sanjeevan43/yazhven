@@ -61,13 +61,27 @@ export const LocationLandingPage: React.FC<LocationLandingPageProps> = ({ slug }
   return (
     <PageContainer>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <Link to="/" className="hover:text-violet-700 font-medium">
+              Home
+            </Link>
+            <span>/</span>
+            <Link to="/services" className="hover:text-violet-700 font-medium">
+              Services Across India
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-slate-900">
+              {location.city}, {location.state}
+            </span>
+          </nav>
+
           <Link
             to="/services"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] hover:text-[#0E7490] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to All Services across India</span>
+            <span>All Services</span>
           </Link>
         </div>
 

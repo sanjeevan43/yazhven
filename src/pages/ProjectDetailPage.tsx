@@ -65,14 +65,26 @@ export const ProjectDetailPage: React.FC = () => {
   return (
     <PageContainer>
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12">
-        {/* Back Link */}
-        <div>
+        {/* Breadcrumb Navigation */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <Link to="/" className="hover:text-violet-700 font-medium">
+              Home
+            </Link>
+            <span>/</span>
+            <Link to="/work" className="hover:text-violet-700 font-medium">
+              Work &amp; Case Studies
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-slate-900">{project.title}</span>
+          </nav>
+
           <Link
             to="/work"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-600 hover:text-violet-900 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-sky-600 hover:text-violet-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to All Projects</span>
+            <span>All Projects</span>
           </Link>
         </div>
 

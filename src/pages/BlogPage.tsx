@@ -97,9 +97,16 @@ export const BlogPage: React.FC = () => {
           </Badge>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
             {categorySlug && activeCategory !== 'All' ? (
-              <>
-                {activeCategory} <span className="text-violet-600">Guides</span>
-              </>
+              activeCategory.endsWith('Guides') ? (
+                <>
+                  {activeCategory.replace(/\s+Guides$/, '')}{' '}
+                  <span className="text-violet-600">Guides</span>
+                </>
+              ) : (
+                <>
+                  {activeCategory} <span className="text-violet-600">Guides</span>
+                </>
+              )
             ) : (
               <>
                 Engineering <span className="text-violet-600">Articles &amp; Guides</span>
