@@ -13,6 +13,7 @@ interface BackgroundVideoProps {
 export const YAZHVEN_HERO_VIDEO_URL = '/video/yazhven-logo-reveal.mp4';
 export const YAZHVEN_HERO_VIDEO_MOBILE_URL = '/video/yazhven-logo-reveal-mobile.mp4';
 export const YAZHVEN_HERO_VIDEO_POSTER = '/posters/hero-video-poster.webp';
+export const YAZHVEN_HERO_VIDEO_MOBILE_POSTER = '/posters/hero-video-poster-mobile.webp';
 
 interface DynamicPalette {
   baseRgb: string;
@@ -26,7 +27,7 @@ const DEFAULT_PALETTE: DynamicPalette = {
 
 export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
   src,
-  poster = YAZHVEN_HERO_VIDEO_POSTER,
+  poster,
   replaySignal = 0,
   className = '',
   children,
@@ -39,11 +40,20 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const viewport = useViewportProfile();
 
+  const isCompactPortrait =
+    viewport.isPortrait && (viewport.tier === 'phone' || viewport.tier === 'tablet');
+
   const resolvedSrc =
     src ??
-    (viewport.tier === 'phone' || viewport.tier === 'tablet'
+    (isCompactPortrait
       ? YAZHVEN_HERO_VIDEO_MOBILE_URL
       : YAZHVEN_HERO_VIDEO_URL);
+
+  const resolvedPoster =
+    poster ??
+    (isCompactPortrait
+      ? YAZHVEN_HERO_VIDEO_MOBILE_POSTER
+      : YAZHVEN_HERO_VIDEO_POSTER);
 
   // Ensure muted + inline attributes are enforced immediately on the DOM element for reliable mobile & desktop autoplay
   useEffect(() => {
@@ -180,9 +190,6 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     };
   }, [prefersReducedMotion, hasError, viewport.sampleResolution, viewport.tier]);
 
-  const isCompactPortrait =
-    viewport.isPortrait && (viewport.tier === 'phone' || viewport.tier === 'tablet');
-
   return (
     <div
       data-device-tier={viewport.tier}
@@ -210,7 +217,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
         <video
           ref={videoRef}
           src={resolvedSrc}
-          poster={poster}
+          poster={resolvedPoster}
           autoPlay
           muted
           loop
@@ -228,10 +235,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
           }}
           onPlaying={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`absolute inset-0 w-full h-full opacity-100 ${isCompactPortrait
-              ? 'object-contain object-center'
-              : 'object-cover object-center'
-            }`}
+          className="absolute inset-0 w-full h-full opacity-100 object-cover object-center"
           style={{
             transform: `translateZ(0) scale(${viewport.tier === 'phone' && !viewport.isPortrait ? 1.04 : 1})`,
           }}
