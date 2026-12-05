@@ -43,7 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
     magenta:
       'bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold border border-[#7C3AED] shadow-xs',
     cyan:
-      'bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-bold border border-[#0EA5E9] shadow-sm',
+      'bg-[#0369A1] hover:bg-[#075985] text-white font-bold border border-[#0369A1] shadow-sm',
     gold:
       'bg-gradient-to-r from-[#38BDF8] to-[#7C3AED] hover:from-[#0EA5E9] hover:to-[#6D28D9] text-white border border-sky-400/30',
   };

@@ -123,7 +123,7 @@ export const Footer: React.FC = () => {
                 </p>
                 <Link
                   to="/assistant"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 hover:text-violet-700 hover:underline pt-1"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:text-violet-700 hover:underline pt-1"
                 >
                   <span>Launch Assistant</span>
                   <ArrowUpRight className="w-3 h-3" />

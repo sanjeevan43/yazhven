@@ -154,18 +154,16 @@ export const HomePage: React.FC = () => {
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-4">
             <motion.h1
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.36, 1] }}
               className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.65rem] font-bold tracking-tight leading-[1.14] text-white lg:whitespace-nowrap drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]"
             >
               We build not a website — we build trust.
             </motion.h1>
 
             <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.36, 1] }}
               className="mt-4 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-slate-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_28px_rgba(11,15,20,0.85)]"
             >
               Websites, custom software, mobile apps, and AI systems engineered with clarity.

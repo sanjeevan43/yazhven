@@ -52,12 +52,11 @@ export const Navbar: React.FC = () => {
           <Link
             to="/"
             className="flex items-center gap-3.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg py-1"
-            aria-label="Yazhven Technologies"
           >
             <div className="relative h-11 sm:h-12 px-2.5 py-1 rounded-lg border border-violet-200/80 bg-white flex items-center justify-center overflow-hidden shadow-[0_4px_20px_rgba(56,189,248,0.18)] transition-all duration-200 group-hover:scale-[1.03] group-hover:border-sky-400 group-hover:shadow-[0_6px_26px_rgba(124,58,237,0.28)]">
               <img
                 src="/logo/yazhven-logo-sm.webp"
-                alt="Yazhven Logo"
+                alt=""
                 width={57}
                 height={38}
                 decoding="async"
@@ -72,7 +71,7 @@ export const Navbar: React.FC = () => {
                     : 'text-slate-900 group-hover:text-[#7C3AED]'
                 }`}
               >
-                Yazhven
+                Yazhven{' '}
               </span>
               <span
                 className={`mt-1 text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.28em] uppercase ${
