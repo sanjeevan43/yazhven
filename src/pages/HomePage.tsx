@@ -154,16 +154,18 @@ export const HomePage: React.FC = () => {
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-4">
             <motion.h1
-              initial={false}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.36, 1] }}
               className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.65rem] font-bold tracking-tight leading-[1.14] text-white lg:whitespace-nowrap drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]"
             >
               We build not a website — we build trust.
             </motion.h1>
 
             <motion.p
-              initial={false}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.36, 1] }}
               className="mt-4 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-slate-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_28px_rgba(11,15,20,0.85)]"
             >
               Websites, custom software, mobile apps, and AI systems engineered with clarity.
@@ -324,19 +326,19 @@ export const HomePage: React.FC = () => {
                       </div>
                     )}
 
-                      <div className="space-y-5">
-                        <div>
-                          <span className={`text-xs font-mono font-bold uppercase tracking-wider ${pkg.popular ? 'text-[#38BDF8]' : 'text-sky-700'}`}>
-                            {pkg.tier}
-                          </span>
-                          <h3 className={`text-2xl font-extrabold mt-1 ${pkg.popular ? 'text-white' : 'text-slate-900'}`}>{pkg.name}</h3>
-                        </div>
+                    <div className="space-y-5">
+                      <div>
+                        <span className={`text-xs font-mono font-bold uppercase tracking-wider ${pkg.popular ? 'text-[#38BDF8]' : 'text-sky-700'}`}>
+                          {pkg.tier}
+                        </span>
+                        <h3 className={`text-2xl font-extrabold mt-1 ${pkg.popular ? 'text-white' : 'text-slate-900'}`}>{pkg.name}</h3>
+                      </div>
 
                       <div className={`rounded-lg border p-4 ${pkg.popular ? 'bg-white/10 border-white/15' : 'bg-[#F8FAFF] border-sky-100'}`}>
                         <p className={`text-2xl sm:text-3xl font-extrabold ${pkg.popular ? 'text-[#38BDF8]' : 'text-slate-900'}`}>
                           {pkg.startingAt}
                         </p>
-                        <p className={`text-xs font-mono mt-1 ${pkg.popular ? 'text-slate-300' : 'text-slate-500'}`}>
+                        <p className={`text-xs font-mono mt-1 ${pkg.popular ? 'text-slate-300' : 'text-slate-600'}`}>
                           Range: {pkg.priceRange}
                         </p>
                       </div>
@@ -426,7 +428,7 @@ export const HomePage: React.FC = () => {
                 <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                   <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900">Additional Services</h3>
-                    <span className="text-[11px] font-mono text-slate-500">Optional Add-Ons</span>
+                    <span className="text-[11px] font-mono text-slate-600">Optional Add-Ons</span>
                   </div>
                   <div className="divide-y divide-slate-100">
                     {additionalServicesPricingData.map((item) => (
@@ -573,7 +575,7 @@ export const HomePage: React.FC = () => {
                       {prod.demoUrl && (
                         <Link
                           to={prod.demoUrl.startsWith('/') ? prod.demoUrl : `/products/${prod.slug}`}
-                          className="text-[11px] font-mono text-slate-500 hover:text-violet-700"
+                          className="text-[11px] font-mono text-slate-600 hover:text-violet-700"
                         >
                           Live Demo ↗
                         </Link>
@@ -620,7 +622,7 @@ export const HomePage: React.FC = () => {
                             <Badge variant="cyan" size="sm" dot>
                               {project.category}
                             </Badge>
-                            <span className="text-[11px] font-mono text-slate-500">
+                            <span className="text-[11px] font-mono text-slate-600">
                               {project.isDemonstration ? 'Technical Showcase' : 'Production System'}
                             </span>
                           </div>

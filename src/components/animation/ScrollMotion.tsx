@@ -322,7 +322,7 @@ export const ScrollDepthReveal: React.FC<{
 
   return (
     <motion.div
-      initial={{ opacity: 0.94, y: 22, scale: 0.975 }}
+      initial={{ opacity: 1, y: 20, scale: 0.98 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
