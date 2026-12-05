@@ -169,21 +169,26 @@ export const HomePage: React.FC = () => {
           className="hero-video-section relative z-10 overflow-hidden text-center"
           ariaLabel="Yazhven Technologies Hero"
         >
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-4">
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(6,10,18,0.82)_0%,rgba(6,10,18,0.44)_56%,transparent_82%)] px-4 py-8 sm:px-10">
             <motion.h1
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.36, 1] }}
-              className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.65rem] font-bold tracking-tight leading-[1.14] text-white lg:whitespace-nowrap drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]"
+              className="font-display text-3xl sm:text-4xl md:text-[2.85rem] lg:text-[3.35rem] xl:text-[3.75rem] font-extrabold tracking-[-0.025em] leading-[1.12] lg:whitespace-nowrap [filter:drop-shadow(0_8px_28px_rgba(0,0,0,0.95))_drop-shadow(0_0_24px_rgba(56,189,248,0.25))]"
             >
-              We build not a website — we build trust.
+              <span className="bg-gradient-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+                We build not a website —{' '}
+              </span>
+              <span className="bg-gradient-to-r from-[#67E8F9] via-[#38BDF8] to-[#C084FC] bg-clip-text text-transparent">
+                we build trust.
+              </span>
             </motion.h1>
 
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.36, 1] }}
-              className="mt-4 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-slate-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_28px_rgba(11,15,20,0.85)]"
+              className="mt-4 max-w-2xl text-sm sm:text-base md:text-[1.0625rem] font-medium tracking-wide leading-relaxed text-[#E2E8F0] [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_24px_rgba(6,10,18,0.9)]"
             >
               {heroSubheadline.text}
             </motion.p>
