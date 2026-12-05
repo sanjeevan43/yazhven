@@ -1,3 +1,16 @@
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character];
+  });
+}
+
 export default async function handler(request: any, response: any) {
   // Only allow POST
   if (request.method !== 'POST') {
@@ -70,14 +83,14 @@ export default async function handler(request: any, response: any) {
         subject: `New Project Enquiry: ${safeData.projectType} from ${safeData.name}`,
         html: `
           <h2>New Project Enquiry on Yazhven Technologies</h2>
-          <p><strong>Name:</strong> ${safeData.name}</p>
-          <p><strong>Email:</strong> ${safeData.email}</p>
-          <p><strong>Phone:</strong> ${safeData.phone || 'Not provided'}</p>
-          <p><strong>Company:</strong> ${safeData.company || 'Not provided'}</p>
-          <p><strong>Project Type:</strong> ${safeData.projectType}</p>
-          <p><strong>Budget Range:</strong> ${safeData.budget || 'Not specified'}</p>
+          <p><strong>Name:</strong> ${escapeHtml(safeData.name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(safeData.email)}</p>
+          <p><strong>Phone:</strong> ${escapeHtml(safeData.phone || 'Not provided')}</p>
+          <p><strong>Company:</strong> ${escapeHtml(safeData.company || 'Not provided')}</p>
+          <p><strong>Project Type:</strong> ${escapeHtml(safeData.projectType)}</p>
+          <p><strong>Budget Range:</strong> ${escapeHtml(safeData.budget || 'Not specified')}</p>
           <p><strong>Description:</strong></p>
-          <p style="white-space: pre-wrap; background: #f4f0fa; padding: 12px; border-radius: 6px;">${safeData.message}</p>
+          <p style="white-space: pre-wrap; background: #f4f0fa; padding: 12px; border-radius: 6px;">${escapeHtml(safeData.message)}</p>
           <p><small>Submitted at: ${safeData.submittedAt}</small></p>
         `
       };

@@ -21,8 +21,15 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     background-color: #FFFFFF;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {

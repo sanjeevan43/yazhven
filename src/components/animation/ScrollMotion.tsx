@@ -322,11 +322,12 @@ export const ScrollDepthReveal: React.FC<{
 
   return (
     <motion.div
-      initial={{ opacity: 1, y: 20, scale: 0.98 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
-      className={`${className} will-change-transform`}
+      initial={{ opacity: 0, y: 28, rotateX: 5, scale: 0.975 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+      style={{ transformPerspective: 900, transformOrigin: '50% 80%' }}
+      className={`${className} will-change-transform [backface-visibility:hidden]`}
     >
       {children}
     </motion.div>

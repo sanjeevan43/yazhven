@@ -11,6 +11,8 @@ interface BackgroundVideoProps {
 }
 
 export const YAZHVEN_HERO_VIDEO_URL = '/video/yazhven-logo-reveal.mp4';
+export const YAZHVEN_HERO_VIDEO_MOBILE_URL = '/video/yazhven-logo-reveal-mobile.mp4';
+export const YAZHVEN_HERO_VIDEO_POSTER = '/posters/hero-video-poster.webp';
 
 interface DynamicPalette {
   baseRgb: string;
@@ -23,8 +25,8 @@ const DEFAULT_PALETTE: DynamicPalette = {
 };
 
 export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
-  src = YAZHVEN_HERO_VIDEO_URL,
-  poster,
+  src,
+  poster = YAZHVEN_HERO_VIDEO_POSTER,
   replaySignal = 0,
   className = '',
   children,
@@ -33,35 +35,17 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
   const ambientCanvasRef = useRef<HTMLCanvasElement>(null);
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [videoReadyToFetch, setVideoReadyToFetch] = useState(false);
   const [palette, setPalette] = useState<DynamicPalette>(DEFAULT_PALETTE);
   const prefersReducedMotion = useReducedMotion();
   const viewport = useViewportProfile();
 
-  // Defer 9.5MB hero video streaming until after initial paint & hydration so critical CSS/JS/fonts load uncontended
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-    const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData) return;
+  const resolvedSrc =
+    src ??
+    (viewport.tier === 'phone' || viewport.tier === 'tablet'
+      ? YAZHVEN_HERO_VIDEO_MOBILE_URL
+      : YAZHVEN_HERO_VIDEO_URL);
 
-    let timer = 0;
-    const scheduleVideo = () => {
-      timer = window.setTimeout(() => setVideoReadyToFetch(true), 1800);
-    };
-
-    if (document.readyState === 'complete') {
-      scheduleVideo();
-    } else {
-      window.addEventListener('load', scheduleVideo, { once: true });
-    }
-
-    return () => {
-      window.removeEventListener('load', scheduleVideo);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [prefersReducedMotion]);
-
-  // Ensure muted + defaultMuted are enforced directly on the DOM element for reliable autoplay
+  // Ensure muted + inline attributes are enforced immediately on the DOM element for reliable mobile & desktop autoplay
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -69,8 +53,8 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
-
-    if (!videoReadyToFetch) return;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
 
     if (video.readyState >= 1) {
       setIsLoaded(true);
@@ -81,21 +65,23 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       const playPromise = video.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          // Retry once on first user pointer/key gesture if browser blocked autoplay
+          // Retry once on first user pointer/touch/key gesture if browser blocked autoplay
           const resumeOnGesture = () => {
             video.muted = true;
-            void video.play().catch(() => {});
+            void video.play().catch(() => { });
             window.removeEventListener('pointerdown', resumeOnGesture);
+            window.removeEventListener('touchstart', resumeOnGesture);
             window.removeEventListener('keydown', resumeOnGesture);
           };
-          window.addEventListener('pointerdown', resumeOnGesture, { once: true });
+          window.addEventListener('pointerdown', resumeOnGesture, { once: true, passive: true });
+          window.addEventListener('touchstart', resumeOnGesture, { once: true, passive: true });
           window.addEventListener('keydown', resumeOnGesture, { once: true });
         });
       }
     };
 
     attemptPlay();
-  }, [src, videoReadyToFetch]);
+  }, [resolvedSrc]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -103,7 +89,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
     try {
       video.muted = true;
       video.currentTime = 0;
-      void video.play().catch(() => {});
+      void video.play().catch(() => { });
     } catch {
       // Ignore seek errors before metadata loads
     }
@@ -111,7 +97,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
 
   // Dynamic pixel sampling & adaptive ambient canvas (paused off-screen to avoid main-thread layout thrash)
   useEffect(() => {
-    if (!videoReadyToFetch || prefersReducedMotion || hasError) return;
+    if (prefersReducedMotion || hasError) return;
     const video = videoRef.current;
     const canvas = ambientCanvasRef.current;
     if (!video || !canvas) return;
@@ -192,7 +178,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       window.clearTimeout(startTimer);
       if (intervalId) window.clearInterval(intervalId);
     };
-  }, [videoReadyToFetch, prefersReducedMotion, hasError, viewport.sampleResolution, viewport.tier]);
+  }, [prefersReducedMotion, hasError, viewport.sampleResolution, viewport.tier]);
 
   const isCompactPortrait =
     viewport.isPortrait && (viewport.tier === 'phone' || viewport.tier === 'tablet');
@@ -215,21 +201,21 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       {/* Live Upscaled Pixel-Sampled Ambient Canvas (fills portrait phone/tablet letterbox seamlessly) */}
       <canvas
         ref={ambientCanvasRef}
-        className={`absolute inset-0 w-full h-full object-cover scale-110 blur-3xl transition-opacity duration-500 ${
-          isLoaded && !hasError ? 'opacity-70' : 'opacity-0'
-        }`}
+        className={`absolute inset-0 w-full h-full object-cover scale-110 blur-3xl transition-opacity duration-500 ${isLoaded && !hasError ? 'opacity-70' : 'opacity-0'
+          }`}
       />
 
-      {/* Primary 3D Logo Reveal Video with Device-Adaptive Pixel Scaling */}
+      {/* Primary 3D Logo Reveal Video with Device-Adaptive Resolution & Instant Autoplay */}
       {!hasError && (
         <video
           ref={videoRef}
-          src={src}
+          src={resolvedSrc}
           poster={poster}
+          autoPlay
           muted
           loop
           playsInline
-          preload={videoReadyToFetch ? 'metadata' : 'none'}
+          preload="auto"
           onLoadedMetadata={() => setIsLoaded(true)}
           onLoadedData={() => setIsLoaded(true)}
           onCanPlay={() => {
@@ -237,16 +223,15 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
             const v = videoRef.current;
             if (v && v.paused) {
               v.muted = true;
-              void v.play().catch(() => {});
+              void v.play().catch(() => { });
             }
           }}
           onPlaying={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`absolute inset-0 w-full h-full opacity-100 ${
-            isCompactPortrait
+          className={`absolute inset-0 w-full h-full opacity-100 ${isCompactPortrait
               ? 'object-contain object-center'
               : 'object-cover object-center'
-          }`}
+            }`}
           style={{
             transform: `translateZ(0) scale(${viewport.tier === 'phone' && !viewport.isPortrait ? 1.04 : 1})`,
           }}
