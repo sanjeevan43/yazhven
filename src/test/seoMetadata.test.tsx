@@ -27,6 +27,10 @@ import {
   computeTopicalAuthoritySummary,
   serializeContentAuthorityToCsv,
 } from '../lib/contentAudit';
+import {
+  getLocalHubMonitorRows,
+  serializeLocalSeoMonitorToCsv,
+} from '../lib/localSeoMonitor';
 
 function assertNoHeadingSkips(container: HTMLElement) {
   const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
@@ -285,5 +289,14 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     expect(summary.coveredPillarsCount).toBeGreaterThanOrEqual(9);
     const csv = serializeContentAuthorityToCsv(summary.rows);
     expect(csv).toContain('Title,URL,Content Pillar');
+  });
+
+  it('tracks all 7 regional India Local SEO hubs including Delhi NCR and serializes Local SEO monitor CSV', () => {
+    const rows = getLocalHubMonitorRows();
+    expect(rows.length).toBeGreaterThanOrEqual(7);
+    expect(rows.some((r) => r.url.endsWith('/it-company-delhi'))).toBe(true);
+    const localCsv = serializeLocalSeoMonitorToCsv();
+    expect(localCsv).toContain('City / Region,State,Canonical Landing URL');
+    expect(localCsv).toContain('Delhi NCR');
   });
 });

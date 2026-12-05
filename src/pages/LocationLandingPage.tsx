@@ -54,6 +54,10 @@ export const LocationLandingPage: React.FC<LocationLandingPageProps> = ({ slug }
   );
   const otherLocations = locationLandingsData.filter((item) => item.slug !== location.slug);
 
+  const primaryServiceTitle =
+    relatedServices[0]?.title ?? 'Website Development';
+  const contactHref = `/contact?service=${encodeURIComponent(primaryServiceTitle)}&city=${encodeURIComponent(location.city)}`;
+
   return (
     <PageContainer>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
@@ -94,7 +98,7 @@ export const LocationLandingPage: React.FC<LocationLandingPageProps> = ({ slug }
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Button
-                to={`/contact?service=${encodeURIComponent(location.targetKeyword)}`}
+                to={contactHref}
                 variant="cyan"
                 size="md"
                 className="bg-[#38BDF8] hover:bg-[#38BDF8] text-[#0F172A] border-[#38BDF8]"
@@ -315,7 +319,7 @@ export const LocationLandingPage: React.FC<LocationLandingPageProps> = ({ slug }
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button
-              to={`/contact?service=${encodeURIComponent(location.targetKeyword)}`}
+              to={contactHref}
               variant="cyan"
               size="lg"
               className="bg-[#38BDF8] hover:bg-[#38BDF8] text-[#0F172A] border-[#38BDF8]"

@@ -94,6 +94,10 @@ export function renderRouteHtml(url: string): { html: string; meta: CapturedPage
               path="/website-development-company-hosur"
               element={<LocationLandingPage slug="website-development-company-hosur" />}
             />
+            <Route
+              path="/it-company-delhi"
+              element={<LocationLandingPage slug="it-company-delhi" />}
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </AIEngineProvider>

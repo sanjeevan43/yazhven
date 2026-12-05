@@ -63,9 +63,10 @@ export const ContactPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [lastSubmittedAt, setLastSubmittedAt] = useState<number>(0);
 
-  // Pre-fill project type and custom calculator breakdown if specified in query string
+  // Pre-fill project type, city context, and custom calculator breakdown if specified in query string
   useEffect(() => {
     const serviceParam = searchParams.get('service');
+    const cityParam = searchParams.get('city');
     const budgetParam = searchParams.get('budget');
     const quoteSummaryParam = searchParams.get('quoteSummary');
     const projectParam = searchParams.get('project');
@@ -79,11 +80,12 @@ export const ContactPage: React.FC = () => {
         message: quoteSummaryParam,
       }));
     } else if (serviceParam) {
+      const cityNote = cityParam ? ` for ${cityParam}` : '';
       setFormData((prev) => ({
         ...prev,
         projectType: serviceParam,
         budget: budgetParam || prev.budget,
-        message: `Hello Yazhven team, I am interested in inquiring about ${serviceParam}.`,
+        message: `Hello Yazhven team, I am interested in inquiring about ${serviceParam}${cityNote}.`,
       }));
     } else if (projectParam) {
       setFormData((prev) => ({
@@ -181,6 +183,7 @@ export const ContactPage: React.FC = () => {
         void trackConversionEvent('generate_lead', {
           service_type: formData.projectType,
           budget_range: formData.budget || 'unspecified',
+          city_region: searchParams.get('city') || 'India',
         });
         setFormData({
           name: '',

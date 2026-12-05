@@ -35,6 +35,11 @@ import {
   type RelAttribute,
   type ResponseStatus,
 } from '../lib/backlinkTracker';
+import {
+  LOCAL_CITATION_PLATFORMS,
+  getLocalHubMonitorRows,
+  serializeLocalSeoMonitorToCsv,
+} from '../lib/localSeoMonitor';
 
 export const ClientPortalPage: React.FC = () => {
   usePageMeta(
@@ -55,7 +60,7 @@ export const ClientPortalPage: React.FC = () => {
   );
 
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links' | 'topical-seo'
+    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links' | 'topical-seo' | 'local-seo'
   >('dashboard');
   const [email, setEmail] = useState('');
   const [previewUnlocked, setPreviewUnlocked] = useState(false);
@@ -69,6 +74,20 @@ export const ClientPortalPage: React.FC = () => {
   const [newRel, setNewRel] = useState<RelAttribute>('nofollow');
 
   const contentSummary = computeTopicalAuthoritySummary();
+  const localHubRows = getLocalHubMonitorRows();
+
+  function handleExportLocalCsv() {
+    const csv = serializeLocalSeoMonitorToCsv();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'yazhven-local-seo-monitor.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   function handleExportContentCsv() {
     const csv = serializeContentAuthorityToCsv(contentSummary.rows);
@@ -216,6 +235,7 @@ export const ClientPortalPage: React.FC = () => {
                   { id: 'tickets', label: 'Support & Chat', icon: Ticket },
                   { id: 'seo-links', label: 'Backlink Tracker', icon: Link2 },
                   { id: 'topical-seo', label: 'Topical Authority', icon: Layers },
+                  { id: 'local-seo', label: 'Local SEO & GBP', icon: FileText },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -542,6 +562,78 @@ export const ClientPortalPage: React.FC = () => {
                         ))}
                       </tbody>
                     </table>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'local-seo' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">
+                        Local SEO, Regional Hubs &amp; GBP Citation Monitor (Noindex)
+                      </h2>
+                      <p className="text-xs text-slate-600">
+                        Tracks India regional landing URLs and Indian citation consistency (NAP); export CSV to merge Search Console &amp; GBP Insights.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="cyan"
+                      size="sm"
+                      leftIcon={<Download className="w-3.5 h-3.5" />}
+                      onClick={handleExportLocalCsv}
+                    >
+                      Export Local SEO CSV
+                    </Button>
+                  </div>
+
+                  <div className="overflow-x-auto rounded-md border border-slate-200">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                        <tr>
+                          <th className="p-2.5 font-bold">City / Region</th>
+                          <th className="p-2.5 font-bold">State</th>
+                          <th className="p-2.5 font-bold">Target Keyword</th>
+                          <th className="p-2.5 font-bold">SEO Title (&lt;=60 chars)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {localHubRows.map((row) => (
+                          <tr key={row.url} className="hover:bg-slate-50/70">
+                            <td className="p-2.5 font-semibold text-slate-900">{row.city}</td>
+                            <td className="p-2.5 text-slate-600">{row.state}</td>
+                            <td className="p-2.5 font-mono text-sky-700">{row.targetKeyword}</td>
+                            <td className="p-2.5 text-slate-700">{row.seoTitle}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Indian Citation &amp; Google Business Profile Checklist
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {LOCAL_CITATION_PLATFORMS.map((cit) => (
+                        <div
+                          key={cit.id}
+                          className="rounded-md border border-slate-200 bg-slate-50 p-3.5 space-y-1"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-slate-900">{cit.platform}</span>
+                            <span className="rounded bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                              {cit.status}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-600">{cit.napChecklist}</p>
+                          <p className="text-[11px] font-mono text-slate-500">
+                            {cit.officialUrl} · {cit.cost}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}

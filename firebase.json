@@ -3,6 +3,23 @@
     "public": "dist",
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/website-development-company-bangalore",
+        "destination": "/website-development-company-bengaluru",
+        "type": 301
+      },
+      {
+        "source": "/software-development-company-bangalore",
+        "destination": "/website-development-company-bengaluru",
+        "type": 301
+      },
+      {
+        "source": "/software-company-coimbatore",
+        "destination": "/web-development-company-coimbatore",
+        "type": 301
+      }
+    ],
     "predeploy": [
       "npm run build"
     ],

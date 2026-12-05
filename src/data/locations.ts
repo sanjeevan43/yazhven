@@ -342,6 +342,59 @@ export const locationLandingsData: LocationLandingSpec[] = [
       },
     ],
   },
+  {
+    slug: 'it-company-delhi',
+    city: 'Delhi NCR',
+    state: 'Delhi',
+    regionLabel: 'Delhi, Noida & Gurugram Enterprise Corridor',
+    targetKeyword: 'IT Company in Delhi NCR',
+    seoTitle: 'IT Company in Delhi NCR & Software Dev',
+    seoDescription:
+      'Custom software, SaaS applications, mobile apps, and fast business websites for companies across Delhi, Noida, and Gurugram.',
+    heroHeadline: 'Software & IT Engineering Services for Delhi NCR',
+    heroSubheadline:
+      'Custom web applications, enterprise workflow automation, business websites starting at ₹6,000, and private WebGPU AI solutions serving Delhi, Noida, and Gurugram.',
+    localContext:
+      'Enterprises, D2C brands, and B2B service firms across South Delhi, Connaught Place, Noida Sector 62, and Gurugram Cyber Hub regularly seek agile software partners who ship type-safe React/Node.js portals without bloated multi-layer retainers.',
+    deliveryModel:
+      'Headquartered in Tamil Nadu, India, Yazhven Technologies works seamlessly across Delhi NCR on unified IST hours with transparent milestone contracts, staging previews, and 100% client source-code ownership.',
+    priorityIndustries: [
+      'D2C Retail & E-Commerce Brands (Delhi & Gurugram)',
+      'Enterprise Operations, CRM & GST Billing Portals (Noida)',
+      'Education Tech, Coaching Academies & Content Portals',
+      'B2B Consulting, Logistics & SaaS Startups',
+    ],
+    localChallenges: [
+      {
+        problem: 'Disjointed regional dealer & distributor reporting across North India hubs',
+        solution: 'Unified React + PostgreSQL web portals with role-based permissions, batch CSV validation, and live order analytics.',
+      },
+      {
+        problem: 'High agency quotes for clean launch websites and MVP dashboards',
+        solution: 'Published fixed-tier website packages starting at ₹6,000 and milestone-scoped custom web apps from ₹15,000.',
+      },
+    ],
+    featuredServiceSlugs: [
+      'custom-software-development',
+      'website-development',
+      'web-application-development',
+      'ecommerce-development',
+    ],
+    featuredProjectSlugs: ['omniflow-mapper', 'safeguard-platform'],
+    nearbyHubs: ['Noida', 'Gurugram', 'Jaipur', 'Mumbai'],
+    faqs: [
+      {
+        question: 'Does Yazhven Technologies operate directly on IST hours for Delhi NCR teams?',
+        answer:
+          'Yes. Our Tamil Nadu engineering studio operates Monday–Friday 9:00 AM–6:00 PM IST, matching Delhi, Noida, and Gurugram business hours for live demos and sprint reviews.',
+      },
+      {
+        question: 'Can we start with a business website and later expand into a custom web application?',
+        answer:
+          'Yes. Because we build modular React and TypeScript architectures with 100% client code ownership, marketing sites expand smoothly into portals, CRMs, or e-commerce stores.',
+      },
+    ],
+  },
 ];
 
 export const indiaCoverageRegions = [
