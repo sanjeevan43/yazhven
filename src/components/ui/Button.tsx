@@ -71,13 +71,23 @@ export const Button: React.FC<ButtonProps> = ({
   if (to) {
     if (isExternal) {
       return (
-        <a href={to} target="_blank" rel="noopener noreferrer" className={classes}>
+        <a
+          href={to}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={classes}
+          onClick={props.onClick as unknown as React.MouseEventHandler<HTMLAnchorElement> | undefined}
+        >
           {content}
         </a>
       );
     }
     return (
-      <Link to={to} className={classes}>
+      <Link
+        to={to}
+        className={classes}
+        onClick={props.onClick as unknown as React.MouseEventHandler<HTMLAnchorElement> | undefined}
+      >
         {content}
       </Link>
     );

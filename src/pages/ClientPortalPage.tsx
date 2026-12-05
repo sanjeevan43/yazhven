@@ -40,6 +40,11 @@ import {
   getLocalHubMonitorRows,
   serializeLocalSeoMonitorToCsv,
 } from '../lib/localSeoMonitor';
+import {
+  SXO_EXPERIMENTS,
+  evaluateExperimentStatus,
+  getExperimentVariant,
+} from '../lib/abTesting';
 
 export const ClientPortalPage: React.FC = () => {
   usePageMeta(
@@ -60,7 +65,7 @@ export const ClientPortalPage: React.FC = () => {
   );
 
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links' | 'topical-seo' | 'local-seo'
+    'dashboard' | 'invoices' | 'files' | 'tickets' | 'seo-links' | 'topical-seo' | 'local-seo' | 'sxo-ab'
   >('dashboard');
   const [email, setEmail] = useState('');
   const [previewUnlocked, setPreviewUnlocked] = useState(false);
@@ -236,6 +241,7 @@ export const ClientPortalPage: React.FC = () => {
                   { id: 'seo-links', label: 'Backlink Tracker', icon: Link2 },
                   { id: 'topical-seo', label: 'Topical Authority', icon: Layers },
                   { id: 'local-seo', label: 'Local SEO & GBP', icon: FileText },
+                  { id: 'sxo-ab', label: 'SXO & A/B Tests', icon: Plus },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -634,6 +640,54 @@ export const ClientPortalPage: React.FC = () => {
                         </div>
                       ))}
                     </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'sxo-ab' && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">
+                      SXO Conversion Experiments &amp; A/B Framework (Noindex)
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Configured CRO experiments tagged to consent-gated GA4 and Microsoft Clarity events. Winners are never declared until minimum baseline samples (n&gt;=100 per variant) are collected in GA4.
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {Object.values(SXO_EXPERIMENTS).map((exp) => {
+                      const activeVar = getExperimentVariant(exp.id);
+                      const baseline = evaluateExperimentStatus(0, 0, 0, 0, exp.minimumSampleSizePerVariant);
+                      return (
+                        <div
+                          key={exp.id}
+                          className="rounded-md border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-slate-900">
+                              {exp.id} · {exp.targetSurface}
+                            </span>
+                            <span className="rounded bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                              {baseline.status}
+                            </span>
+                          </div>
+                          <p className="text-slate-600">{exp.hypothesis}</p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <div className="rounded border border-slate-200 bg-white p-2.5">
+                              <span className="font-mono font-bold text-slate-700">Control A:</span>{' '}
+                              <span className="text-slate-600">{exp.variants.A}</span>
+                            </div>
+                            <div className="rounded border border-slate-200 bg-white p-2.5">
+                              <span className="font-mono font-bold text-violet-700">Variant B:</span>{' '}
+                              <span className="text-slate-600">{exp.variants.B}</span>
+                            </div>
+                          </div>
+                          <p className="text-[11px] font-mono text-slate-500">
+                            Assigned Session Bucket: {activeVar} · Metric: {exp.primaryMetric}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

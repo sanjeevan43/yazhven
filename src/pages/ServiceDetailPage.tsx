@@ -1,6 +1,15 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, HelpCircle, AlertTriangle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  AlertTriangle,
+  IndianRupee,
+  MessageSquare,
+} from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { FadeUp, PageHeroReveal, StaggerGrid, StaggerItem } from '../components/animation';
 import { Badge } from '../components/ui/Badge';
@@ -10,7 +19,20 @@ import { blogArticlesData } from '../data/insightsAndFaq';
 import { projectsData } from '../data/projects';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildServiceSchemas } from '../lib/seoSchema';
+import { getWhatsAppEnquiryUrl, trackConversionEvent } from '../lib/conversion';
 import { NotFoundPage } from './NotFoundPage';
+
+const SERVICE_PRICING_GUIDANCE: Record<string, string> = {
+  'website-development': 'Packages starting at ₹6,000',
+  'web-application-development': 'Custom Web Apps from ₹15,000',
+  'mobile-application-development': 'Milestone-based Custom Quote',
+  'custom-software-development': 'Bespoke Systems from ₹15,000',
+  'ui-ux-design': 'Sprint & UI Design from ₹3,000',
+  'ecommerce-development': 'Stores & Billing from ₹15,000',
+  'ai-automation-solutions': 'Zero-Token WebGPU Architecture Quote',
+  'cloud-deployment-solutions': 'Deployment & CI/CD from ₹3,000',
+  'website-maintenance-support': 'Ongoing Care from ₹1,000/month',
+};
 
 export const ServiceDetailPage: React.FC = () => {
   const { serviceSlug } = useParams<{ serviceSlug: string }>();
@@ -42,6 +64,10 @@ export const ServiceDetailPage: React.FC = () => {
   const peerServices = dedicatedServicesData
     .filter((item) => item.slug !== service.slug)
     .slice(0, 3);
+  const pricingGuidance = SERVICE_PRICING_GUIDANCE[service.slug] ?? 'Transparent Custom Quotation';
+  const whatsappUrl = getWhatsAppEnquiryUrl(
+    `Hello Yazhven Technologies, I would like a quotation for ${service.title}.`,
+  );
 
   return (
     <PageContainer>
@@ -75,10 +101,16 @@ export const ServiceDetailPage: React.FC = () => {
             <Badge variant="cyan" dot size="md">
               Dedicated Service Specification
             </Badge>
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-sm">
-              <Clock className="w-3.5 h-3.5 text-violet-600" />
-              {service.timeline}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1 rounded-sm">
+                <IndianRupee className="w-3.5 h-3.5 text-violet-600" />
+                {pricingGuidance}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-sm">
+                <Clock className="w-3.5 h-3.5 text-violet-600" />
+                {service.timeline}
+              </span>
+            </div>
           </div>
 
           <div className="space-y-3 max-w-3xl">
@@ -91,17 +123,55 @@ export const ServiceDetailPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button
-              to={`/contact?service=${encodeURIComponent(service.title)}`}
+              to={`/contact?service=${encodeURIComponent(service.title)}&mode=quotation`}
               variant="cyan"
               size="md"
+              onClick={() =>
+                void trackConversionEvent('cta_click', {
+                  cta_label: service.ctaLabel,
+                  cta_location: 'service_hero',
+                  service_type: service.title,
+                })
+              }
               className="bg-[#38BDF8] hover:bg-[#38BDF8] text-[#0F172A] border-[#38BDF8]"
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
               {service.ctaLabel}
             </Button>
+            <Button
+              to={`/contact?service=${encodeURIComponent(service.title)}&mode=consultation`}
+              variant="secondary"
+              size="md"
+              onClick={() =>
+                void trackConversionEvent('cta_click', {
+                  cta_label: 'Book Consultation',
+                  cta_location: 'service_hero',
+                  service_type: service.title,
+                })
+              }
+            >
+              Book Consultation
+            </Button>
             <Button to="/pricing" variant="outline" size="md">
               View Pricing &amp; Packages
             </Button>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  void trackConversionEvent('whatsapp_click', {
+                    cta_location: 'service_hero',
+                    service_type: service.title,
+                  })
+                }
+                className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>WhatsApp Quick Chat</span>
+              </a>
+            )}
           </div>
           </div>
         </PageHeroReveal>
@@ -344,14 +414,52 @@ export const ServiceDetailPage: React.FC = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button
-              to={`/contact?service=${encodeURIComponent(service.title)}`}
+              to={`/contact?service=${encodeURIComponent(service.title)}&mode=quotation`}
               variant="cyan"
               size="lg"
+              onClick={() =>
+                void trackConversionEvent('service_enquiry', {
+                  cta_location: 'service_bottom_cta',
+                  service_type: service.title,
+                })
+              }
               className="bg-[#38BDF8] hover:bg-[#38BDF8] text-[#0F172A] border-[#38BDF8]"
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
               {service.ctaLabel}
             </Button>
+            <Button
+              to={`/contact?service=${encodeURIComponent(service.title)}&mode=consultation`}
+              variant="outline"
+              size="lg"
+              onClick={() =>
+                void trackConversionEvent('cta_click', {
+                  cta_label: 'Book Consultation',
+                  cta_location: 'service_bottom_cta',
+                  service_type: service.title,
+                })
+              }
+              className="bg-white/10 text-white border-white/25 hover:bg-white/20 hover:border-[#38BDF8] hover:text-[#38BDF8]"
+            >
+              Book Free Consultation
+            </Button>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  void trackConversionEvent('whatsapp_click', {
+                    cta_location: 'service_bottom_cta',
+                    service_type: service.title,
+                  })
+                }
+                className="inline-flex items-center gap-2 rounded-md border border-emerald-400/40 bg-emerald-500/20 px-5 py-2.5 text-sm font-semibold text-emerald-100 hover:bg-emerald-500/30 transition-colors"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            )}
           </div>
         </FadeUp>
       </div>

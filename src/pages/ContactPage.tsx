@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -20,7 +20,15 @@ import { ContactFormData, ContactFormErrors, SubmissionResponse } from '../types
 import { validateContactForm } from '../lib/validation';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
-import { getWhatsAppEnquiryUrl, trackConversionEvent } from '../lib/conversion';
+import {
+  getPhoneEnquiryHref,
+  getWhatsAppEnquiryUrl,
+  trackConversionEvent,
+  trackFormAbandonment,
+} from '../lib/conversion';
+import { getExperimentCopy, recordExperimentImpression } from '../lib/abTesting';
+
+type EnquiryMode = 'enquiry' | 'quotation' | 'consultation';
 
 export const ContactPage: React.FC = () => {
   usePageMeta(
@@ -44,6 +52,14 @@ export const ContactPage: React.FC = () => {
   const attachedBasePrice = searchParams.get('basePrice');
   const attachedMaintenance = searchParams.get('maintenance');
   const attachedFeatures = searchParams.get('features');
+  const initialModeParam = searchParams.get('mode');
+  const resolvedInitialMode: EnquiryMode =
+    initialModeParam === 'quotation' || initialModeParam === 'consultation'
+      ? initialModeParam
+      : 'enquiry';
+
+  const [enquiryMode, setEnquiryMode] = useState<EnquiryMode>(resolvedInitialMode);
+  const contactIntroExperiment = getExperimentCopy('contact-form-intro');
 
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
@@ -62,6 +78,34 @@ export const ContactPage: React.FC = () => {
   const [submissionResult, setSubmissionResult] = useState<SubmissionResponse | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [lastSubmittedAt, setLastSubmittedAt] = useState<number>(0);
+
+  const hasStartedFormRef = useRef(false);
+  const submittedRef = useRef(false);
+  const touchedFieldsRef = useRef<Set<string>>(new Set());
+  const projectTypeRef = useRef(formData.projectType);
+  const enquiryModeRef = useRef<EnquiryMode>(enquiryMode);
+
+  useEffect(() => {
+    projectTypeRef.current = formData.projectType;
+    enquiryModeRef.current = enquiryMode;
+  }, [formData.projectType, enquiryMode]);
+
+  useEffect(() => {
+    recordExperimentImpression('contact-form-intro', contactIntroExperiment.variant);
+  }, [contactIntroExperiment.variant]);
+
+  useEffect(() => {
+    const touchedSet = touchedFieldsRef.current;
+    return () => {
+      if (hasStartedFormRef.current && !submittedRef.current) {
+        void trackFormAbandonment(
+          projectTypeRef.current,
+          touchedSet.size,
+          enquiryModeRef.current,
+        );
+      }
+    };
+  }, []);
 
   // Pre-fill project type, city context, and custom calculator breakdown if specified in query string
   useEffect(() => {
@@ -108,6 +152,17 @@ export const ContactPage: React.FC = () => {
 
     setFormData((prev) => ({ ...prev, [name]: val }));
     setSubmitError(null);
+
+    if (name !== 'website') {
+      touchedFieldsRef.current.add(name);
+      if (!hasStartedFormRef.current) {
+        hasStartedFormRef.current = true;
+        void trackConversionEvent('form_start', {
+          service_type: formData.projectType,
+          enquiry_mode: enquiryMode,
+        });
+      }
+    }
 
     if (errors[name as keyof ContactFormErrors]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -178,12 +233,15 @@ export const ContactPage: React.FC = () => {
       }
 
       setLastSubmittedAt(Date.now());
+      submittedRef.current = true;
       setSubmissionResult(data);
       if (data.mode === 'delivered') {
         void trackConversionEvent('generate_lead', {
           service_type: formData.projectType,
           budget_range: formData.budget || 'unspecified',
           city_region: searchParams.get('city') || 'India',
+          enquiry_mode: enquiryMode,
+          experiment_variant: contactIntroExperiment.variant,
         });
         setFormData({
           name: '',
@@ -246,6 +304,11 @@ export const ContactPage: React.FC = () => {
                     </h3>
                     <a
                       href="mailto:contact@yazhven.com"
+                      onClick={() =>
+                        void trackConversionEvent('email_click', {
+                          cta_location: 'contact_direct_card',
+                        })
+                      }
                       className="text-sm sm:text-base font-semibold text-slate-900 hover:text-violet-700 transition-colors"
                     >
                       contact@yazhven.com
@@ -261,9 +324,29 @@ export const ContactPage: React.FC = () => {
                     <h3 className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
                       Consultation Callbacks
                     </h3>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Scheduled via enquiry callback
-                    </p>
+                    {(() => {
+                      const phoneHref = getPhoneEnquiryHref();
+                      if (phoneHref) {
+                        return (
+                          <a
+                            href={phoneHref}
+                            onClick={() =>
+                              void trackConversionEvent('phone_click', {
+                                cta_location: 'contact_direct_card',
+                              })
+                            }
+                            className="text-sm font-semibold text-violet-700 hover:underline"
+                          >
+                            Call Engineering Desk Directly
+                          </a>
+                        );
+                      }
+                      return (
+                        <p className="text-sm font-semibold text-slate-900">
+                          Scheduled via enquiry callback
+                        </p>
+                      );
+                    })()}
                     <p className="text-xs text-slate-500">Include your phone number for direct calls</p>
                   </div>
                 </div>
@@ -401,12 +484,41 @@ export const ContactPage: React.FC = () => {
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-xl font-bold text-slate-900">
-                      Project Specifications
+                      {contactIntroExperiment.text}
                     </h2>
                     <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500">
                       <ShieldCheck className="w-3.5 h-3.5 text-violet-600" />
                       Spam Protected
                     </span>
+                  </div>
+
+                  {/* Quick Enquiry Mode Selector (reduces friction for Quote / Consultation intent) */}
+                  <div role="group" aria-label="Enquiry type" className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'enquiry' as EnquiryMode, label: 'Project Enquiry' },
+                      { id: 'quotation' as EnquiryMode, label: 'Request Quotation' },
+                      { id: 'consultation' as EnquiryMode, label: 'Book Consultation' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={enquiryMode === opt.id}
+                        onClick={() => {
+                          setEnquiryMode(opt.id);
+                          void trackConversionEvent('cta_click', {
+                            cta_label: opt.label,
+                            cta_location: 'contact_mode_selector',
+                          });
+                        }}
+                        className={`rounded-md border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                          enquiryMode === opt.id
+                            ? 'border-violet-600 bg-violet-50 text-violet-800'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-sky-400 hover:text-slate-900'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
 
                   {/* Hidden Honeypot Spam Trap */}
@@ -472,6 +584,9 @@ export const ContactPage: React.FC = () => {
                         id="name"
                         name="name"
                         type="text"
+                        required
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? 'name-error' : undefined}
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="e.g. Maya Patel"
@@ -482,7 +597,7 @@ export const ContactPage: React.FC = () => {
                         }`}
                       />
                       {errors.name && (
-                        <p className="text-[11px] text-rose-600">{errors.name}</p>
+                        <p id="name-error" role="alert" className="text-[11px] text-rose-600">{errors.name}</p>
                       )}
                     </div>
 
@@ -494,6 +609,9 @@ export const ContactPage: React.FC = () => {
                         id="email"
                         name="email"
                         type="email"
+                        required
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'email-error' : undefined}
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="maya@company.com"
@@ -504,7 +622,7 @@ export const ContactPage: React.FC = () => {
                         }`}
                       />
                       {errors.email && (
-                        <p className="text-[11px] text-rose-600">{errors.email}</p>
+                        <p id="email-error" role="alert" className="text-[11px] text-rose-600">{errors.email}</p>
                       )}
                     </div>
                   </div>
@@ -519,6 +637,8 @@ export const ContactPage: React.FC = () => {
                         id="phone"
                         name="phone"
                         type="tel"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'phone-error' : undefined}
                         value={formData.phone || ''}
                         onChange={handleChange}
                         placeholder="+91 98765 43210"
@@ -529,7 +649,7 @@ export const ContactPage: React.FC = () => {
                         }`}
                       />
                       {errors.phone && (
-                        <p className="text-[11px] text-rose-600">{errors.phone}</p>
+                        <p id="phone-error" role="alert" className="text-[11px] text-rose-600">{errors.phone}</p>
                       )}
                     </div>
 
@@ -616,6 +736,9 @@ export const ContactPage: React.FC = () => {
                       id="message"
                       name="message"
                       rows={4}
+                      required
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'message-error' : undefined}
                       value={formData.message}
                       onChange={handleChange}
                       placeholder="Please share details about your target audience, core features, timeline expectations, and any existing tech stack..."
@@ -626,7 +749,7 @@ export const ContactPage: React.FC = () => {
                       }`}
                     />
                     {errors.message && (
-                      <p className="text-[11px] text-rose-600">{errors.message}</p>
+                      <p id="message-error" role="alert" className="text-[11px] text-rose-600">{errors.message}</p>
                     )}
                   </div>
 
@@ -637,6 +760,9 @@ export const ContactPage: React.FC = () => {
                         id="privacyConsent"
                         name="privacyConsent"
                         type="checkbox"
+                        required
+                        aria-invalid={Boolean(errors.privacyConsent)}
+                        aria-describedby={errors.privacyConsent ? 'privacy-error' : undefined}
                         checked={formData.privacyConsent}
                         onChange={handleChange}
                         className="mt-1 h-4 w-4 rounded-xs border-slate-300 text-violet-600 focus:ring-violet-500"
@@ -646,7 +772,7 @@ export const ContactPage: React.FC = () => {
                       </span>
                     </label>
                     {errors.privacyConsent && (
-                      <p className="text-[11px] text-rose-600 pl-7">{errors.privacyConsent}</p>
+                      <p id="privacy-error" role="alert" className="text-[11px] text-rose-600 pl-7">{errors.privacyConsent}</p>
                     )}
                   </div>
 

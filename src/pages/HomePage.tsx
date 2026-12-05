@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Globe,
   Info,
+  MessageSquare,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -47,6 +48,8 @@ import { useAIEngine } from '../features/ai/hooks/useAIEngine';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildWebPageSchema } from '../lib/seoSchema';
+import { getExperimentCopy, recordExperimentImpression } from '../lib/abTesting';
+import { getWhatsAppEnquiryUrl, trackConversionEvent } from '../lib/conversion';
 
 const CORE_PILLARS = [
   {
@@ -115,8 +118,22 @@ export const HomePage: React.FC = () => {
 
   const { isFloatingOpen, toggleFloating } = useAIEngine();
   const prefersReducedMotion = useReducedMotion();
+  const heroPrimaryCta = getExperimentCopy('hero-primary-cta');
+  const heroSubheadline = getExperimentCopy('hero-subheadline-focus');
+  const homeWhatsappUrl = getWhatsAppEnquiryUrl(
+    'Hello Yazhven Technologies, I visited your website and would like to discuss a project.',
+  );
+
+  React.useEffect(() => {
+    recordExperimentImpression('hero-primary-cta', heroPrimaryCta.variant);
+    recordExperimentImpression('hero-subheadline-focus', heroSubheadline.variant);
+  }, [heroPrimaryCta.variant, heroSubheadline.variant]);
 
   const handleAskAI = () => {
+    void trackConversionEvent('cta_click', {
+      cta_label: 'Ask AI',
+      cta_location: 'hero',
+    });
     if (!isFloatingOpen) {
       toggleFloating();
     }
@@ -168,21 +185,47 @@ export const HomePage: React.FC = () => {
               transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.36, 1] }}
               className="mt-4 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-slate-100 [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_28px_rgba(11,15,20,0.85)]"
             >
-              Websites, custom software, mobile apps, and AI systems engineered with clarity.
+              {heroSubheadline.text}
             </motion.p>
 
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.36, 1] }}
-              className="mt-6 sm:mt-7"
+              className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3"
             >
+              <Link
+                to="/contact?source=hero&mode=quotation"
+                onClick={() =>
+                  void trackConversionEvent('cta_click', {
+                    cta_label: heroPrimaryCta.text,
+                    cta_location: 'hero_primary',
+                    experiment_variant: heroPrimaryCta.variant,
+                  })
+                }
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#38BDF8] px-7 py-3 text-sm sm:text-base font-bold tracking-tight text-[#0F172A] shadow-[0_10px_30px_rgba(56,189,248,0.35)] transition-all duration-200 hover:bg-white hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B]"
+              >
+                <span>{heroPrimaryCta.text}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/services"
+                onClick={() =>
+                  void trackConversionEvent('cta_click', {
+                    cta_label: 'Explore Services',
+                    cta_location: 'hero_secondary',
+                  })
+                }
+                className="inline-flex items-center justify-center rounded-full border border-white/30 bg-[#0F172A]/65 backdrop-blur-sm px-6 py-3 text-sm sm:text-base font-semibold tracking-tight text-white transition-all duration-200 hover:border-[#38BDF8] hover:text-[#38BDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+              >
+                Explore Services
+              </Link>
               <motion.button
                 type="button"
                 onClick={handleAskAI}
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-                className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold tracking-tight text-[#1E1B4B] shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all duration-200 hover:bg-gradient-to-r hover:from-[#38BDF8] hover:to-[#7C3AED] hover:text-white hover:shadow-[0_12px_32px_rgba(56,189,248,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B] cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm sm:text-base font-semibold tracking-tight text-[#1E1B4B] shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all duration-200 hover:bg-gradient-to-r hover:from-[#38BDF8] hover:to-[#7C3AED] hover:text-white hover:shadow-[0_12px_32px_rgba(56,189,248,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B] cursor-pointer"
               >
                 Ask AI
               </motion.button>
@@ -965,27 +1008,60 @@ export const HomePage: React.FC = () => {
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Button
-                    to="/contact"
+                    to="/contact?mode=quotation"
                     variant="cyan"
                     size="lg"
+                    onClick={() =>
+                      void trackConversionEvent('cta_click', {
+                        cta_label: 'Start Project Enquiry',
+                        cta_location: 'home_bottom_contact',
+                      })
+                    }
                     rightIcon={<ArrowRight className="w-4 h-4" />}
                   >
                     Start Project Enquiry
                   </Button>
+                  <Button
+                    to="/contact?mode=consultation"
+                    variant="outline"
+                    size="md"
+                    onClick={() =>
+                      void trackConversionEvent('cta_click', {
+                        cta_label: 'Book Consultation',
+                        cta_location: 'home_bottom_contact',
+                      })
+                    }
+                    className="bg-white/10 text-white border-white/25 hover:bg-white/20 hover:border-[#38BDF8] hover:text-[#38BDF8]"
+                  >
+                    Book Consultation
+                  </Button>
+                  {homeWhatsappUrl && (
+                    <a
+                      href={homeWhatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        void trackConversionEvent('whatsapp_click', {
+                          cta_location: 'home_bottom_contact',
+                        })
+                      }
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30 border border-emerald-400/40 text-sm font-semibold transition-colors"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      <span>WhatsApp Enquiry</span>
+                    </a>
+                  )}
                   <a
                     href="mailto:contact@yazhven.com"
+                    onClick={() =>
+                      void trackConversionEvent('email_click', {
+                        cta_location: 'home_bottom_contact',
+                      })
+                    }
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white/10 text-white hover:border-[#38BDF8] border border-white/20 text-sm font-semibold transition-colors"
                   >
                     contact@yazhven.com
                   </a>
-                  <Button
-                    to="/assistant"
-                    variant="outline"
-                    size="md"
-                    className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-[#38BDF8] hover:text-[#38BDF8]"
-                  >
-                    Open AI Assistant
-                  </Button>
                 </div>
               </div>
 
