@@ -1,10 +1,55 @@
 import { hasAnalyticsConsent } from './analyticsConsent';
 
+const AI_REFERRAL_PLATFORMS: { match: string; platform: string }[] = [
+  { match: 'chatgpt.com', platform: 'ChatGPT Search' },
+  { match: 'chat.openai.com', platform: 'ChatGPT' },
+  { match: 'perplexity.ai', platform: 'Perplexity' },
+  { match: 'gemini.google.com', platform: 'Google Gemini' },
+  { match: 'copilot.microsoft.com', platform: 'Microsoft Copilot' },
+  { match: 'claude.ai', platform: 'Claude' },
+  { match: 'you.com', platform: 'You.com' },
+  { match: 'phind.com', platform: 'Phind' },
+  { match: 'kagi.com', platform: 'Kagi' },
+];
+
 /**
- * Fires privacy-compliant GA4 conversion events only when analytics consent is active.
+ * Identifies whether a session originated from an AI answer or discovery platform.
+ */
+export function detectAiReferralSource(referrer: string, search: string): string | null {
+  try {
+    if (search) {
+      const params = new URLSearchParams(search);
+      const utmSource = (params.get('utm_source') || '').toLowerCase();
+      for (const entry of AI_REFERRAL_PLATFORMS) {
+        if (utmSource.includes(entry.match.split('.')[0]) || utmSource.includes(entry.match)) {
+          return entry.platform;
+        }
+      }
+    }
+    if (referrer) {
+      const host = new URL(referrer).hostname.toLowerCase();
+      for (const entry of AI_REFERRAL_PLATFORMS) {
+        if (host === entry.match || host.endsWith(`.${entry.match}`)) {
+          return entry.platform;
+        }
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Fires privacy-compliant GA4 conversion & AI referral events only when analytics consent is active.
  */
 export async function trackConversionEvent(
-  eventName: 'generate_lead' | 'quote_request' | 'whatsapp_click' | 'service_enquiry',
+  eventName:
+    | 'generate_lead'
+    | 'quote_request'
+    | 'whatsapp_click'
+    | 'service_enquiry'
+    | 'ai_referral_visit',
   params: Record<string, string | number> = {},
 ): Promise<void> {
   if (typeof window === 'undefined' || import.meta.env.MODE === 'test' || !hasAnalyticsConsent()) {

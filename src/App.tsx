@@ -8,6 +8,9 @@ import {
   loadMicrosoftClarity,
   updateMicrosoftClarityConsent,
 } from './lib/analyticsConsent';
+import { detectAiReferralSource, trackConversionEvent } from './lib/conversion';
+
+const AI_REFERRAL_SESSION_KEY = 'yazhven.ai-referral-logged';
 
 const FirebaseAnalyticsTracker: React.FC = () => {
   const { pathname, search } = useLocation();
@@ -23,6 +26,20 @@ const FirebaseAnalyticsTracker: React.FC = () => {
         void import('./lib/firebase').then(({ logFirebasePageView }) =>
           logFirebasePageView(`${pathname}${search}`),
         );
+        const aiPlatform = detectAiReferralSource(document.referrer, search);
+        if (aiPlatform) {
+          try {
+            if (!window.sessionStorage.getItem(AI_REFERRAL_SESSION_KEY)) {
+              window.sessionStorage.setItem(AI_REFERRAL_SESSION_KEY, aiPlatform);
+              void trackConversionEvent('ai_referral_visit', {
+                ai_platform: aiPlatform,
+                landing_path: pathname,
+              });
+            }
+          } catch {
+            // Ignore sessionStorage restrictions cleanly
+          }
+        }
         loadMicrosoftClarity();
       }, 1500);
     };

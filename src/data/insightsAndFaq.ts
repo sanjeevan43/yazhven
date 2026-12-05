@@ -273,6 +273,34 @@ export const faqCategoriesData: FaqCategory[] = [
 
 export const blogArticlesData: InsightArticle[] = [
   {
+    slug: 'technology-consulting-evaluating-software-companies-india',
+    title: 'Technology Consulting: How to Evaluate Software Companies in India',
+    category: 'Software Solutions',
+    readTime: '6 min read',
+    publishedAt: '2026-12-04',
+    excerpt:
+      'An objective framework for comparing Indian software agencies across code quality, architecture ownership, SEO readiness, and transparent pricing.',
+    sections: [
+      {
+        heading: '1. Audit Technical Depth Over Claims',
+        body: 'Rather than relying on unverified ranking lists or self-proclaimed awards, review live web deployments, open-source developer tools, Core Web Vitals speed, and database concurrency architecture.',
+      },
+      {
+        heading: '2. Verify IP, Hosting & Code Ownership',
+        body: 'Reliable technology consulting partners register domains, GitHub repositories, analytics properties, and cloud servers directly in the client organization name with clear milestone pricing.',
+      },
+      {
+        heading: '3. Align Tech Stack to Business Stage',
+        body: 'Early-stage startups and growing Indian SMEs benefit most from maintainable TypeScript, React, Node.js/PostgreSQL, and modular architectures that any senior engineer can extend cleanly.',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Explore About Yazhven & Philosophy', to: '/about' },
+      { label: 'View Technology Stack (8 Categories)', to: '/technologies' },
+      { label: 'Discuss Your Architecture', to: '/contact' },
+    ],
+  },
+  {
     slug: 'website-development-cost-in-india-guide',
     title: 'Website Development Cost in India: Complete Transparent Breakdown',
     category: 'Web Development',

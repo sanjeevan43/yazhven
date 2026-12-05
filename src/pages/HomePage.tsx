@@ -885,6 +885,64 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             </ScrollDepthReveal>
+
+            {/* AEO Direct Answers Block for Founders & AI Answer Engines */}
+            <FadeUp className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-6 sm:p-8 space-y-6 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                    10 / DIRECT ANSWERS FOR BUYERS &amp; FOUNDERS
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                    Key questions about working with Yazhven Technologies
+                  </h2>
+                </div>
+                <Link
+                  to="/faq"
+                  className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
+                >
+                  <span>Full 9-Category FAQ</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  {
+                    q: 'What does Yazhven Technologies specialize in?',
+                    a: 'Yazhven Technologies is a Tamil Nadu–based software and AI studio building business websites, React/TypeScript web applications, mobile apps, custom billing/ERP software, and browser-local WebGPU AI assistants.',
+                  },
+                  {
+                    q: 'How much does a website or web app cost in India?',
+                    a: 'Ready-made responsive websites start at ₹6,000 (Basic), ₹15,000 (Professional), and ₹25,000 (Premium). Custom web applications start at ₹15,000 based on workflow scope.',
+                  },
+                  {
+                    q: 'Does Yazhven work across Chennai, Bengaluru, and India?',
+                    a: 'Yes. Operating from Tamil Nadu, we partner remotely with businesses in Chennai, Coimbatore, Hosur, Bengaluru, Hyderabad, Mumbai, and worldwide with IST sprint check-ins.',
+                  },
+                  {
+                    q: 'Can startups build SaaS MVPs & AI apps without cloud token bills?',
+                    a: 'Yes. We combine lean React/Node.js/PostgreSQL SaaS architectures with client-side WebGPU/WebLLM AI assistants so prompts execute privately on user hardware.',
+                  },
+                  {
+                    q: 'How does Yazhven prevent template lock-in and hidden fees?',
+                    a: 'Every project uses modular TypeScript codebases and configures domains, cloud hosting, analytics, and source repositories directly under client-owned accounts.',
+                  },
+                  {
+                    q: 'How do clients verify engineering track record before hiring?',
+                    a: 'Inspect our live interactive portals, published Apexon VS Code extension, OmniFlow batch CSV validator architecture, and full transparent pricing calculator before booking a call.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.q}
+                    className="rounded-xl border border-slate-200 bg-white p-5 space-y-2 shadow-xs"
+                  >
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug">{item.q}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </FadeUp>
           </div>
         </section>
 

@@ -69,3 +69,19 @@ Yazhven engineers native iOS (Swift/SwiftUI) and cross-platform mobile apps with
   Basic includes 15 days, Professional 30 days, and Premium 45 days of free post-launch support. Ongoing Website Maintenance is ₹1,000/month.
 - **Can you include 3D graphics or local AI?**
   Yes. We build Three.js, React Three Fiber, and Spline 3D web experiences alongside privacy-first WebGPU/WebLLM browser AI assistants.
+
+## Regional India Delivery Hubs
+- Chennai, Tamil Nadu: https://yazhven-f7ec8.web.app/software-development-company-chennai
+- Coimbatore, Tamil Nadu: https://yazhven-f7ec8.web.app/web-development-company-coimbatore
+- Bengaluru, Karnataka: https://yazhven-f7ec8.web.app/website-development-company-bengaluru
+- Hyderabad, Telangana: https://yazhven-f7ec8.web.app/app-development-company-hyderabad
+- Mumbai, Maharashtra: https://yazhven-f7ec8.web.app/software-development-company-mumbai
+- Hosur, Tamil Nadu: https://yazhven-f7ec8.web.app/website-development-company-hosur
+
+## India-Wide Cost & Buyer Guides (Blog)
+- Website Development Cost in India: https://yazhven-f7ec8.web.app/blog#website-development-cost-in-india-guide
+- How to Choose a Software Development Company in India: https://yazhven-f7ec8.web.app/blog#how-to-choose-a-software-development-company-in-india
+- Custom Software vs Ready-Made Software: https://yazhven-f7ec8.web.app/blog#custom-software-vs-ready-made-software-india
+- Mobile App Development Cost & Architecture Guide: https://yazhven-f7ec8.web.app/blog#mobile-app-development-cost-india-startups
+- How Startups Build Their First SaaS Product: https://yazhven-f7ec8.web.app/blog#how-startups-build-first-saas-product-india
+- Verified External Profiles: https://github.com/sanjeevan43/yazhven | https://github.com/sanjeevan-code | https://www.linkedin.com/in/sanjeeva-moorthy-m-845917379 | https://open-vsx.org/extension/sanjeevan43/apexon

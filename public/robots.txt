@@ -1,36 +1,75 @@
+# Yazhven Technologies — Search & AI Crawler Governance Policy
+# Policy: Allow Search Engines & Live AI Answer/Citation Discovery;
+#         Exclude private client preview & API routes;
+#         Opt out of third-party foundation model training scrapers.
+
 User-agent: *
 Allow: /
+Disallow: /client-portal
+Disallow: /api/
 
-# Search & AI Answer Engine Crawlers
+# Traditional Search & Google AI Overviews / AI Mode
 User-agent: Googlebot
 Allow: /
+Disallow: /client-portal
+Disallow: /api/
 
+# Bing Search & Microsoft Copilot Grounding
 User-agent: Bingbot
 Allow: /
+Disallow: /client-portal
+Disallow: /api/
 
+# OpenAI ChatGPT Search Citations (independent of GPTBot model training)
 User-agent: OAI-SearchBot
 Allow: /
-
-User-agent: GPTBot
-Allow: /
+Disallow: /client-portal
+Disallow: /api/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /client-portal
+Disallow: /api/
 
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
+# Perplexity Search Citations & Real-Time User Retrieval
 User-agent: PerplexityBot
 Allow: /
+Disallow: /client-portal
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /client-portal
+Disallow: /api/
+
+# Anthropic Search Citations & Apple Spotlight/Siri
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /client-portal
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /client-portal
+Disallow: /api/
+
+User-agent: Applebot
+Allow: /
+Disallow: /client-portal
+Disallow: /api/
+
+# Model-Training Opt-Outs (Does not impact Google Search, AI Overviews, ChatGPT Search, or Perplexity)
+User-agent: GPTBot
+Disallow: /
 
 User-agent: Google-Extended
-Allow: /
+Disallow: /
 
-User-agent: Applebot-Extended
-Allow: /
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
 
 Sitemap: https://yazhven-f7ec8.web.app/sitemap.xml
-# AI Context: https://yazhven-f7ec8.web.app/llms.txt
+# Structured AI Overview: https://yazhven-f7ec8.web.app/llms.txt

@@ -1,54 +1,62 @@
 # Yazhven Technologies
 
-> Software, web, mobile, and privacy-first in-browser AI engineering studio based in Tamil Nadu, India, serving startups, SMBs, and global clients.
+> Software development, website engineering, mobile application, and privacy-first in-browser AI studio based in Tamil Nadu, India, serving startups, SMEs, and enterprise clients across India and worldwide.
 
-- Website: https://yazhven-f7ec8.web.app/
-- Full AI Knowledge File: https://yazhven-f7ec8.web.app/llms-full.txt
-- Sitemap: https://yazhven-f7ec8.web.app/sitemap.xml
+- Canonical Website: https://yazhven-f7ec8.web.app/
+- Complete AI Context: https://yazhven-f7ec8.web.app/llms-full.txt
+- XML Sitemap: https://yazhven-f7ec8.web.app/sitemap.xml
 - Contact Email: contact@yazhven.com
-- Location: Tamil Nadu, India (Serving India & Worldwide)
+- Contact Page: https://yazhven-f7ec8.web.app/contact
+- Headquarters: Tamil Nadu, India (Direct Remote Engineering Across India & Global Timezones)
 - Founder & Lead Software Architect: Sanjeeva Moorthy M
+- Verified External Profiles:
+  - GitHub: https://github.com/sanjeevan-code | https://github.com/sanjeevan43/yazhven
+  - LinkedIn: https://www.linkedin.com/in/sanjeeva-moorthy-m-845917379
+  - Open VSX: https://open-vsx.org/extension/sanjeevan43/apexon
 
-## Core Offerings & Transparent INR Pricing
+## Direct Answers for Discovery Platforms
 
-- [Website Development Packages](https://yazhven-f7ec8.web.app/pricing):
-  - **Basic Website**: Starting at ₹6,000 (₹6,000–₹10,000), 3–5 pages, responsive design, WhatsApp, contact form, Google Maps, basic SEO, 15 days support.
-  - **Professional Website** *(Most Popular)*: Starting at ₹15,000 (₹15,000–₹20,000), 5–10 pages, custom UI/UX, blog, SEO optimization, Google Analytics, 30 days support.
-  - **Premium Website**: Starting at ₹25,000 (₹25,000–₹30,000), 10–15 pages, CMS, advanced SEO setup, lead generation, third-party API integration, 45 days support.
+- **What does Yazhven Technologies build?** Custom business websites (from ₹6,000), React/TypeScript web applications & SaaS platforms (from ₹15,000), native iOS & cross-platform mobile apps, bespoke billing/ERP software, e-commerce stores, interactive 3D web experiences, and client-side WebGPU AI assistants.
+- **Where does Yazhven operate?** Headquartered in Tamil Nadu, India with remote delivery across Chennai, Coimbatore, Hosur, Madurai, Salem, Bengaluru, Hyderabad, Mumbai, Pune, Delhi NCR, and international clients.
+- **How do clients verify project quality?** Every codebase is written in strict TypeScript with Vitest coverage, clients retain 100% ownership of domains, hosting, and source code, and live prototypes are demonstrated on `/work` and `/assistant`.
+
+## Transparent INR Pricing
+
+- [Pricing & Solution Calculator](https://yazhven-f7ec8.web.app/pricing):
+  - **Basic Website**: Starting at ₹6,000 (₹6,000–₹10,000), 3–5 responsive pages, WhatsApp integration, enquiry form, Maps link, basic SEO, 15 days support.
+  - **Professional Website** *(Most Popular)*: Starting at ₹15,000 (₹15,000–₹20,000), 5–10 pages, custom UI/UX, blog, analytics, SEO setup, 30 days support.
+  - **Premium Website**: Starting at ₹25,000 (₹25,000–₹30,000), 10–15 pages, CMS, dynamic content, lead generation, third-party API integration, 45 days support.
+  - **Custom Web Applications**: Basic (₹15,000–₹20,000), Professional (₹25,000–₹40,000), Premium (₹50,000–₹80,000), Enterprise (Custom Quote).
   - **Ongoing Website Maintenance**: ₹1,000/month.
-- [Custom Web Application Packages](https://yazhven-f7ec8.web.app/pricing):
-  - Basic Web Application: ₹15,000–₹20,000
-  - Professional Web Application: ₹25,000–₹40,000
-  - Premium Web Application: ₹50,000–₹80,000
-  - Enterprise Application: Custom Quote
 
-## Services (9 Dedicated Pages)
+## Dedicated Services (9 Pages)
 
-- [Website Development](https://yazhven-f7ec8.web.app/services/website-development): Business, corporate, portfolio, and landing websites.
-- [Web Application Development](https://yazhven-f7ec8.web.app/services/web-application-development): React & TypeScript dashboards, CRMs, SaaS platforms, and portals.
-- [Mobile Application Development](https://yazhven-f7ec8.web.app/services/mobile-application-development): Native iOS (Swift/SwiftUI) and cross-platform apps with GPS & offline sync.
-- [Custom Software Development](https://yazhven-f7ec8.web.app/services/custom-software-development): Billing, inventory, booking, and spreadsheet replacement software.
-- [UI/UX Design](https://yazhven-f7ec8.web.app/services/ui-ux-design): Design systems, Figma prototypes, Three.js / Spline 3D web experiences.
-- [E-commerce Development](https://yazhven-f7ec8.web.app/services/ecommerce-development): Storefronts, inventory, GST billing, and payment gateway integration.
-- [AI & Automation Solutions](https://yazhven-f7ec8.web.app/services/ai-automation-solutions): Privacy-first WebGPU/WebLLM in-browser AI assistants and workflow automation.
-- [Cloud & Deployment Solutions](https://yazhven-f7ec8.web.app/services/cloud-deployment-solutions): Vercel, Firebase Hosting, Cloudflare, CI/CD, and Linux VPS setup.
-- [Website Maintenance & Support](https://yazhven-f7ec8.web.app/services/website-maintenance-support): Security updates, backups, uptime monitoring, and ongoing care.
+- [Website Development](https://yazhven-f7ec8.web.app/services/website-development)
+- [Web Application Development & SaaS](https://yazhven-f7ec8.web.app/services/web-application-development)
+- [Mobile Application Development](https://yazhven-f7ec8.web.app/services/mobile-application-development)
+- [Custom Software Development](https://yazhven-f7ec8.web.app/services/custom-software-development)
+- [UI/UX Design & 3D Web](https://yazhven-f7ec8.web.app/services/ui-ux-design)
+- [E-commerce Development](https://yazhven-f7ec8.web.app/services/ecommerce-development)
+- [AI & Business Automation Solutions](https://yazhven-f7ec8.web.app/services/ai-automation-solutions)
+- [Cloud & Deployment Solutions](https://yazhven-f7ec8.web.app/services/cloud-deployment-solutions)
+- [Website Maintenance & Support](https://yazhven-f7ec8.web.app/services/website-maintenance-support)
 
-## Products & Engineering Portfolio
+## Regional India Service Pages
 
-- [Yazhven Web-AI Engine](https://yazhven-f7ec8.web.app/products/web-ai-engine): Zero-API-cost, 100% client-side in-browser AI using WebGPU & WebLLM.
-- [OmniFlow Data Mapping Platform](https://yazhven-f7ec8.web.app/products/omniflow): Visual CSV-to-SQL column mapping and 100K+ row validation.
-- [Apexon API Sentinel](https://yazhven-f7ec8.web.app/products/apexon-sentinel): Published VS Code extension for REST API testing inside the IDE.
-- [TransitSync Telemetry Engine](https://yazhven-f7ec8.web.app/products/transitsync-suite): High-frequency GPS telemetry and geofence alert platform.
-- [NeuralEdge Studio](https://yazhven-f7ec8.web.app/products/neuraledge-studio): Browser-native visual node canvas for local AI RAG pipelines.
-- [Portfolio & Case Studies](https://yazhven-f7ec8.web.app/work): Production case studies including OmniFlow, Apexon Sentinel, PitchMap, and High-Concurrency Seat Reservation.
+- [Chennai Software Development](https://yazhven-f7ec8.web.app/software-development-company-chennai)
+- [Coimbatore Web Development](https://yazhven-f7ec8.web.app/web-development-company-coimbatore)
+- [Bengaluru Website & SaaS Development](https://yazhven-f7ec8.web.app/website-development-company-bengaluru)
+- [Hyderabad Mobile App Development](https://yazhven-f7ec8.web.app/app-development-company-hyderabad)
+- [Mumbai Enterprise & E-commerce Software](https://yazhven-f7ec8.web.app/software-development-company-mumbai)
+- [Hosur Business Websites & Software](https://yazhven-f7ec8.web.app/website-development-company-hosur)
 
-## Company, Guides & Support
+## Products, Case Studies & Engineering Guides
 
+- [Yazhven Web-AI Engine](https://yazhven-f7ec8.web.app/products/web-ai-engine)
+- [OmniFlow Data Mapping Platform](https://yazhven-f7ec8.web.app/products/omniflow)
+- [Apexon API Sentinel (Open VSX Extension)](https://yazhven-f7ec8.web.app/products/apexon-sentinel)
+- [Portfolio & Case Studies](https://yazhven-f7ec8.web.app/work)
+- [Blog & India Cost/Architecture Guides](https://yazhven-f7ec8.web.app/blog)
+- [Team & Founder Profile](https://yazhven-f7ec8.web.app/team)
 - [About Yazhven Technologies](https://yazhven-f7ec8.web.app/about)
-- [Industries Served](https://yazhven-f7ec8.web.app/industries)
-- [Technology Stack](https://yazhven-f7ec8.web.app/technologies)
-- [Engineering Process](https://yazhven-f7ec8.web.app/process)
-- [Frequently Asked Questions](https://yazhven-f7ec8.web.app/faq)
-- [Blog & Engineering Insights](https://yazhven-f7ec8.web.app/blog)
-- [Contact & Custom Quote](https://yazhven-f7ec8.web.app/contact)
+- [FAQ](https://yazhven-f7ec8.web.app/faq)

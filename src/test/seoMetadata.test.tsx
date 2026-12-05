@@ -21,6 +21,7 @@ import { locationLandingsData } from '../data/locations';
 import { projectsData } from '../data/projects';
 import { formatSeoTitle, trimMetaDescription } from '../hooks/usePageMeta';
 import { buildCategoryCollectionSchema, buildEcommerceProductSchemas } from '../lib/seoSchema';
+import { detectAiReferralSource } from '../lib/conversion';
 
 function assertNoHeadingSkips(container: HTMLElement) {
   const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
@@ -44,7 +45,11 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     expect(llmsFull).toContain('Yazhven Technologies');
     expect(robots).toContain('OAI-SearchBot');
     expect(robots).toContain('PerplexityBot');
+    expect(robots).toContain('User-agent: GPTBot\nDisallow: /');
+    expect(robots).toContain('User-agent: Google-Extended\nDisallow: /');
+    expect(robots).toContain('Disallow: /client-portal');
     expect(robots).toContain('Sitemap: https://yazhven-f7ec8.web.app/sitemap.xml');
+    expect(llms).toContain('software-development-company-chennai');
     expect(sitemap).toContain('https://yazhven-f7ec8.web.app/services/website-development');
     expect(sitemap).not.toContain('/client-portal');
   });
@@ -239,5 +244,12 @@ describe('SEO Metadata, Schema.org JSON-LD, and AI/GEO Crawl Files', () => {
     expect(servicesRender.container.innerHTML).toContain('software-development-company-chennai');
     expect(servicesRender.container.innerHTML).toContain('website-development-company-bengaluru');
     servicesRender.unmount();
+  });
+
+  it('detects AI answer-engine referrals from referrer hosts and utm_source parameters', () => {
+    expect(detectAiReferralSource('https://chatgpt.com/share/abc', '')).toBe('ChatGPT Search');
+    expect(detectAiReferralSource('https://www.perplexity.ai/search/123', '')).toBe('Perplexity');
+    expect(detectAiReferralSource('', '?utm_source=chatgpt.com')).toBe('ChatGPT Search');
+    expect(detectAiReferralSource('https://www.google.com/', '')).toBeNull();
   });
 });
