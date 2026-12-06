@@ -44,15 +44,14 @@ export const PageContainer: React.FC<PageContainerProps> = ({
       <Navbar />
 
       <main className={`flex-1 ${noTopPadding ? '' : 'pt-24 sm:pt-28'}`}>
-        {prefersReduced ? (
+        {prefersReduced || noTopPadding ? (
           children
         ) : (
           <motion.div
             key={pathname}
-            initial={{ opacity: 0, y: 18, rotateX: 1.2, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformPerspective: 1200, transformOrigin: '50% 0%' }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
             className="w-full"
           >
             {children}

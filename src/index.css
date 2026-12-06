@@ -4,6 +4,13 @@
 
 @layer base {
   :root {
+    --bg: #07080d;
+    --fg: #F5F1E8;
+    --muted: rgba(245, 241, 232, 0.68);
+    --accent: #E8C27A;
+    --accent-soft: rgba(232, 194, 122, 0.15);
+    --border: rgba(255, 255, 255, 0.10);
+    --glass: rgba(255, 255, 255, 0.05);
     --brand-violet: #7C3AED;
     --brand-magenta: #8B5CF6;
     --brand-cyan: #38BDF8;
@@ -15,8 +22,8 @@
     --brand-muted: #475569;
     --brand-plum: #1E1B4B;
     --brand-border: #E2E8F0;
-    --video-bg-rgb: 15, 23, 42;
-    --video-accent-rgb: 56, 189, 248;
+    --video-bg-rgb: 7, 8, 13;
+    --video-accent-rgb: 232, 194, 122;
   }
 
   html {

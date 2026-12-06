@@ -17,9 +17,9 @@ import {
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { BackgroundVideo } from '../components/video/BackgroundVideo';
+import { Hero } from '../components/sections/Hero';
 import {
   FadeUp,
-  HeroScrollStage,
   ParallaxPanel,
   ScrollDepthReveal,
   ScrollFlowTicker,
@@ -141,97 +141,22 @@ export const HomePage: React.FC = () => {
   );
 
   return (
-    <PageContainer noTopPadding className="bg-[#0B0F14] text-[#F1F5F9]">
+    <PageContainer noTopPadding className="bg-transparent text-[#F5F1E8]">
 
-      {/* Full-Viewport 3D Logo Reveal Video Background */}
+      {/* Full-Viewport 3D Logo Reveal Video Background (Left Completely Untouched) */}
       <BackgroundVideo />
 
       <SectionFlowRail chapters={HOME_CHAPTERS} />
 
       {/* ========================================================= */}
-      {/* 1. HERO SECTION — SCROLL-CHOREOGRAPHED STAGE              */}
+      {/* 1. HERO SECTION — LIQUID GLASS AGENCY STAGE               */}
       {/* ========================================================= */}
-      <div id="hero">
-        <HeroScrollStage
-          scrollTargetId="expertise"
-          className="hero-video-section relative z-10 overflow-hidden text-center"
-          ariaLabel="Yazhven Technologies Hero"
-        >
-          <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-2 sm:px-6">
-            {/* Small Service Category Label */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, ease: [0.16, 1, 0.36, 1] }}
-              className="mb-6 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] sm:tracking-[0.2em] text-slate-300 backdrop-blur-md"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#60CFFF]" />
-              <span>Web · Mobile · AI Engineering</span>
-            </motion.div>
-
-            {/* Large, Bold, Clean Agency Headline */}
-            <motion.h1
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.36, 1] }}
-              className="font-display flex flex-col items-center text-center tracking-[-0.03em]"
-            >
-              <span className="text-[1.65rem] sm:text-4xl md:text-[2.6rem] lg:text-[3rem] font-medium leading-[1.2] text-slate-200 [text-shadow:0_2px_18px_rgba(6,8,14,0.85)]">
-                We build not a website —{' '}
-              </span>
-              <span className="mt-1 text-4xl sm:text-5xl md:text-[3.75rem] lg:text-[4.5rem] font-extrabold leading-[1.06] text-white [text-shadow:0_4px_24px_rgba(6,8,14,0.9)]">
-                we build{' '}
-                <span className="text-[#60CFFF]">trust.</span>
-              </span>
-            </motion.h1>
-
-            {/* Concise Business-Focused Description */}
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.36, 1] }}
-              className="mt-5 max-w-xl text-sm sm:text-base md:text-[1.0625rem] font-normal leading-relaxed text-slate-300 [text-shadow:0_2px_14px_rgba(6,8,14,0.9)]"
-            >
-              {heroSubheadline.text}
-            </motion.p>
-
-            {/* Focused Primary & Secondary Agency CTAs */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.36, 1] }}
-              className="mt-8 flex w-full max-w-md sm:max-w-none flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5"
-            >
-              <Link
-                to="/contact?source=hero&mode=consultation"
-                onClick={() =>
-                  void trackConversionEvent('cta_click', {
-                    cta_label: heroPrimaryCta.text,
-                    cta_location: 'hero_primary',
-                    experiment_variant: heroPrimaryCta.variant,
-                  })
-                }
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#7F00FF] px-7 py-3.5 text-sm sm:text-base font-semibold tracking-tight text-white shadow-[0_10px_28px_rgba(127,0,255,0.28)] transition-all duration-200 hover:bg-[#6D00DC] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(127,0,255,0.38)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60CFFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07090F]"
-              >
-                <span>{heroPrimaryCta.text}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/work"
-                onClick={() =>
-                  void trackConversionEvent('cta_click', {
-                    cta_label: 'Explore Our Work',
-                    cta_location: 'hero_secondary',
-                  })
-                }
-                className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.05] backdrop-blur-md px-7 py-3.5 text-sm sm:text-base font-semibold tracking-tight text-white transition-all duration-200 hover:border-[#60CFFF]/70 hover:bg-white/[0.1] hover:text-[#60CFFF] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60CFFF]"
-              >
-                Explore Our Work
-              </Link>
-            </motion.div>
-          </div>
-        </HeroScrollStage>
-      </div>
+      <Hero
+        primaryCtaLabel={heroPrimaryCta.text}
+        primaryCtaVariant={heroPrimaryCta.variant}
+        subheadlineText={heroSubheadline.text}
+        scrollTargetId="expertise"
+      />
 
       {/* ========================================================= */}
       {/* MAIN CONTENT SURFACE                                      */}

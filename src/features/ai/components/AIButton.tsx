@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Sparkles, X, Loader2 } from 'lucide-react';
 import { AIState } from '../../../types';
+import { useReducedMotion } from '../../../hooks/useReducedMotion';
 
 interface AIButtonProps {
   isOpen: boolean;
@@ -9,42 +11,49 @@ interface AIButtonProps {
 }
 
 export const AIButton: React.FC<AIButtonProps> = ({ isOpen, onClick, state }) => {
+  const prefersReduced = useReducedMotion();
+
   return (
-    <button
+    <motion.button
+      type="button"
       onClick={onClick}
       aria-label={isOpen ? 'Close Yazhven AI Assistant' : 'Open Yazhven AI Assistant'}
-      className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center justify-center gap-2 h-10 px-3.5 rounded-full backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60CFFF] text-xs font-semibold ${
+      animate={prefersReduced || isOpen ? undefined : { y: [0, -4, 0] }}
+      transition={
+        prefersReduced || isOpen
+          ? undefined
+          : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }
+      }
+      className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center justify-center gap-2 h-10 px-4 rounded-full border backdrop-blur-xl transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C27A] text-xs font-medium cursor-pointer ${
         isOpen
-          ? 'bg-[#7F00FF] text-white border border-white/25 shadow-[0_8px_24px_rgba(127,0,255,0.35)]'
-          : 'bg-[#0B0F17]/88 hover:bg-[#121826] text-slate-100 border border-[#7F00FF]/45 hover:border-[#60CFFF]/70 shadow-[0_8px_24px_rgba(0,0,0,0.45)]'
+          ? 'bg-[#07080d]/90 text-[#F5F1E8] border-[#E8C27A]/50 shadow-[0_8px_28px_rgba(232,194,122,0.18)]'
+          : 'bg-[#07080d]/75 hover:bg-[#07080d]/90 text-[#F5F1E8] border-white/[0.10] hover:border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_28px_rgba(4,6,10,0.45)]'
       }`}
     >
       {isOpen ? (
         <>
-          <X className="w-3.5 h-3.5 text-white" />
+          <X className="w-3.5 h-3.5 text-[#E8C27A]" />
           <span>Close AI</span>
         </>
       ) : (
         <>
           {state === 'downloading' || state === 'loading' ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#60CFFF]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E8C27A]" />
           ) : (
-            <Sparkles className="w-3.5 h-3.5 text-[#60CFFF]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#E8C27A]" />
           )}
           <span>Yazhven AI</span>
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              state === 'ready'
-                ? 'bg-[#60CFFF]'
+              state === 'error'
+                ? 'bg-rose-400'
                 : state === 'downloading' || state === 'loading'
                 ? 'bg-amber-300 animate-pulse'
-                : state === 'error'
-                ? 'bg-rose-400'
-                : 'bg-[#7F00FF]'
+                : 'bg-[#E8C27A]'
             }`}
           />
         </>
       )}
-    </button>
+    </motion.button>
   );
 };

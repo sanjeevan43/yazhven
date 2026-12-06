@@ -23,8 +23,8 @@ interface DynamicPalette {
 }
 
 const DEFAULT_PALETTE: DynamicPalette = {
-  baseRgb: '11, 15, 20',
-  accentRgb: '34, 211, 238',
+  baseRgb: '7, 8, 13',
+  accentRgb: '232, 194, 122',
 };
 
 export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
@@ -230,13 +230,9 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       className={`fixed top-0 left-0 w-full h-[100vh] h-[100svh] z-0 overflow-hidden pointer-events-none select-none ${className}`}
       aria-hidden="true"
     >
-      {/* Dynamic Obsidian Slate Fallback & Pixel-Sampled Base */}
+      {/* Dynamic Obsidian Slate Fallback */}
       <div
-        className="absolute inset-0 transition-colors duration-300"
-        style={{
-          backgroundColor: `rgb(${palette.baseRgb})`,
-          backgroundImage: `radial-gradient(ellipse at 55% 45%, rgba(${palette.accentRgb}, 0.18) 0%, rgba(${palette.baseRgb}, 0.96) 58%, #070A0E 100%)`,
-        }}
+        className="absolute inset-0 transition-colors duration-300 bg-[#07080d]"
       />
 
       {/* Live Upscaled Pixel-Sampled Ambient Canvas & Video Parallax Container */}
@@ -278,24 +274,6 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
           />
         )}
       </div>
-
-      {/* Cinematic Agency Dark Overlay + Subtle Electric Violet / Sky Blue Ambient Lighting */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: isCompactPortrait
-            ? `linear-gradient(180deg, rgba(7, 9, 15, 0.72) 0%, rgba(7, 9, 15, 0.56) 46%, rgba(7, 9, 15, 0.86) 100%)`
-            : `radial-gradient(ellipse at 22% 24%, rgba(127, 0, 255, 0.16) 0%, transparent 48%), radial-gradient(ellipse at 78% 72%, rgba(96, 207, 255, 0.12) 0%, transparent 48%), linear-gradient(180deg, rgba(7, 9, 15, 0.68) 0%, rgba(7, 9, 15, 0.52) 52%, rgba(7, 9, 15, 0.82) 100%)`,
-        }}
-      />
-
-      {/* Bottom edge blend into Obsidian Slate content sections */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
-        style={{
-          background: 'linear-gradient(to top, #07090F 0%, transparent 100%)',
-        }}
-      />
 
       {children}
     </div>

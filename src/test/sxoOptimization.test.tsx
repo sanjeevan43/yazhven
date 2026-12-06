@@ -38,6 +38,9 @@ describe('SXO Master Implementation: CRO, Funnel, Accessibility & Experiment Fra
       consultLinks.some((el) => el.getAttribute('href') === '/contact?source=hero&mode=consultation'),
     ).toBe(true);
     expect(screen.getByRole('link', { name: /Explore Our Work/i })).toHaveAttribute('href', '/work');
+    expect(screen.getByText('100% client ownership')).toBeInTheDocument();
+    expect(screen.getByText('Private AI, your data stays yours')).toBeInTheDocument();
+    expect(screen.getByText('Transparent pricing from ₹6,000')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Open Yazhven AI Assistant/i }),
     ).toBeInTheDocument();

@@ -20,7 +20,7 @@ export const SXO_EXPERIMENTS: Record<ExperimentId, SxoExperiment> = {
   'hero-primary-cta': {
     id: 'hero-primary-cta',
     targetSurface: 'Homepage Hero Primary CTA Button',
-    hypothesis: 'Direct consultation wording increases qualified enquiry completion over generic quote CTAs.',
+    hypothesis: 'Consultation-led CTA wording paired with champagne gold primary surface increases qualified bookings.',
     primaryMetric: 'CTA click rate -> /contact',
     variants: {
       A: 'Get Free Consultation',
@@ -31,11 +31,11 @@ export const SXO_EXPERIMENTS: Record<ExperimentId, SxoExperiment> = {
   'hero-subheadline-focus': {
     id: 'hero-subheadline-focus',
     targetSurface: 'Homepage Hero Value Proposition Line',
-    hypothesis: 'Concise engineering capability framing improves scroll depth and consultation starts.',
+    hypothesis: 'Highlighting ₹6,000 transparent pricing and 100% ownership improves qualified commercial enquiries.',
     primaryMetric: 'Scroll to Services + Lead Submit Rate',
     variants: {
-      A: 'Custom websites, scalable web applications, mobile apps, and private AI engineered for modern businesses.',
-      B: 'Custom websites from ₹6,000, web & mobile apps, and private AI built with 100% client ownership.',
+      A: 'Custom websites from ₹6,000, scalable web applications, mobile apps, and privacy-first AI built with full client ownership.',
+      B: 'Websites, SaaS platforms, mobile apps, and private in-browser AI engineered from ₹6,000 for ambitious businesses.',
     },
     minimumSampleSizePerVariant: 100,
   },
