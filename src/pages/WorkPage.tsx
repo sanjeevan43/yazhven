@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PageContainer } from '../components/layout/PageContainer';
-import { FadeUp, PageHeroReveal, ScrollRevealLine } from '../components/animation';
+import { FadeUp, PageHeroReveal, ScrollRevealLine, StaggerCards } from '../components/animation';
 import { Badge } from '../components/ui/Badge';
 import { ProjectCard } from '../components/ui/ProjectCard';
 import { projectsData } from '../data/projects';
@@ -72,13 +72,13 @@ export const WorkPage: React.FC = () => {
 
         {/* Projects Grid */}
         <h2 className="sr-only">Featured Systems &amp; Case Studies</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredProjects.map((project, idx) => (
-            <FadeUp key={project.id} delay={idx * 0.06}>
+        <StaggerCards className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {filteredProjects.map((project) => (
+            <div key={project.id} data-stagger-card="">
               <ProjectCard project={project} />
-            </FadeUp>
+            </div>
           ))}
-        </div>
+        </StaggerCards>
 
         {/* Verification & Transparency Label */}
         <FadeUp className="bg-[#1E1B4B] text-slate-300 p-6 rounded-xl border border-violet-500/30 text-xs text-center max-w-3xl mx-auto leading-relaxed">

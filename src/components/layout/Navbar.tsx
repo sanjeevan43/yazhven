@@ -1,52 +1,94 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
 import { mainNavLinks, secondaryNavGroups } from '../../data/navigation';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-/**
- * Geometric Yazhven Y monogram rendered in champagne gold (no purple).
- */
-const YazhvenGoldMark: React.FC = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="28"
-    height="27"
-    viewBox="0 0 48 46"
-    fill="none"
-    aria-hidden="true"
-    className="h-7 w-7 sm:h-[29px] sm:w-[29px] shrink-0 transition-transform duration-200 group-hover:scale-105"
-  >
-    <defs>
-      <linearGradient id="yazhven-gold-mark" x1="0" y1="0" x2="48" y2="46" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#F3D89B" />
-        <stop offset="100%" stopColor="#D9A94F" />
-      </linearGradient>
-    </defs>
-    <path
-      fill="url(#yazhven-gold-mark)"
-      d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z"
-    />
-  </svg>
-);
+const HOME_SECTION_MAP: Array<{ id: string; navHref: string }> = [
+  { id: 'services', navHref: '/services' },
+  { id: 'work', navHref: '/work' },
+  { id: 'process', navHref: '/about' },
+  { id: 'contact', navHref: '/contact' },
+];
 
 export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isHidden, setIsHidden] = useState<boolean>(false);
+  const [activeHomeSectionHref, setActiveHomeSectionHref] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [openDropdown, setOpenDropdown] = useState<'services' | 'explore' | null>(null);
+  const lastScrollYRef = useRef<number>(0);
+  const prefersReduced = useReducedMotion();
   const location = useLocation();
 
   useEffect(() => {
+    lastScrollYRef.current = window.scrollY || 0;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const currentY = window.scrollY || 0;
+      setIsScrolled(currentY > 80);
+
+      if (prefersReduced) {
+        setIsHidden(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 96) {
+        setIsHidden(false);
+      } else if (delta > 6) {
+        setIsHidden(true);
+      } else if (delta < -6) {
+        setIsHidden(false);
+      }
+      lastScrollYRef.current = currentY;
     };
+
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [prefersReduced]);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setOpenDropdown(null);
+    setIsHidden(false);
+  }, [location.pathname]);
+
+  // Active home-section detection for sliding underline in navbar
+  useEffect(() => {
+    if (location.pathname !== '/' || typeof IntersectionObserver === 'undefined') {
+      setActiveHomeSectionHref(null);
+      return;
+    }
+
+    const targets = HOME_SECTION_MAP
+      .map((entry) => ({ ...entry, el: document.getElementById(entry.id) }))
+      .filter((entry): entry is { id: string; navHref: string; el: HTMLElement } =>
+        Boolean(entry.el),
+      );
+
+    if (targets.length === 0) return;
+
+    const hrefById = new Map(targets.map((t) => [t.id, t.navHref]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const best = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (best?.target?.id) {
+          setActiveHomeSectionHref(hrefById.get(best.target.id) ?? null);
+        } else if ((window.scrollY || 0) < 320) {
+          setActiveHomeSectionHref(null);
+        }
+      },
+      { rootMargin: '-28% 0px -48% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+
+    targets.forEach((t) => observer.observe(t.el));
+    return () => observer.disconnect();
   }, [location.pathname]);
 
   useEffect(() => {
@@ -62,26 +104,40 @@ export const Navbar: React.FC = () => {
 
   const isHomePage = location.pathname === '/';
   const isHeroGlass = isHomePage && !isScrolled;
+  const shouldHideNavbar =
+    isHidden && !isMobileMenuOpen && openDropdown === null && !prefersReduced;
 
   return (
     <header
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2.5rem)] max-w-6xl"
+      className={`fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2.5rem)] max-w-6xl transition-all duration-300 ease-out will-change-transform ${
+        shouldHideNavbar
+          ? '-translate-y-[120%] opacity-0 pointer-events-none'
+          : 'translate-y-0 opacity-100'
+      }`}
       onMouseLeave={() => setOpenDropdown(null)}
     >
       <div
-        className={`flex items-center justify-between rounded-full px-4 sm:px-5 h-14 sm:h-[60px] transition-all duration-300 border backdrop-blur-[16px] backdrop-saturate-[140%] ${
+        className={`flex items-center justify-between rounded-full px-4 sm:px-5 h-14 sm:h-[60px] transition-all duration-300 border ${
           isHeroGlass
-            ? 'bg-white/[0.05] border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_30px_rgba(4,6,10,0.28)]'
-            : 'bg-[#07080d]/90 border-white/[0.10] shadow-[0_12px_36px_rgba(4,6,10,0.42)]'
+            ? 'backdrop-blur-[16px] backdrop-saturate-[140%] bg-white/[0.05] border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_30px_rgba(4,6,10,0.28)]'
+            : 'backdrop-blur-2xl backdrop-saturate-[160%] bg-[#07080d]/92 border-white/[0.16] shadow-[0_14px_40px_rgba(4,6,10,0.52)]'
         }`}
       >
-        {/* Gold-tinted Transparent Logo Mark + Warm Wordmark */}
+        {/* Official Transparent Yazhven Brand Logo Mark + Warm Wordmark */}
         <Link
           to="/"
           aria-label="Yazhven Technologies Home"
           className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C27A] rounded-full py-1 pr-2"
         >
-          <YazhvenGoldMark />
+          <img
+            src="/logo/yazhven-mark-sm.png"
+            alt="Yazhven Technologies"
+            width={53}
+            height={28}
+            loading="eager"
+            decoding="async"
+            className="h-7 sm:h-[30px] w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+          />
           <div className="flex flex-col leading-none">
             <span className="font-hero text-base sm:text-[17px] font-semibold tracking-tight text-[#F5F1E8]">
               Yazhven
@@ -92,12 +148,16 @@ export const Navbar: React.FC = () => {
           </div>
         </Link>
 
-        {/* Desktop Links (14px, weight 500, warm white/70 -> #F5F1E8 with gold hover underline) */}
+        {/* Desktop Links (14px, weight 500, warm white/70 -> #F5F1E8 with gold sliding underline) */}
         <nav className="hidden lg:flex items-center gap-6">
           {mainNavLinks.map((link) => {
-            const isActive =
+            const isRouteActive =
               location.pathname === link.href ||
-              (link.href === '/services' && location.pathname.startsWith('/services/'));
+              (link.href === '/services' && location.pathname.startsWith('/services/')) ||
+              (link.href === '/work' && location.pathname.startsWith('/work/')) ||
+              (link.href === '/products' && location.pathname.startsWith('/products/'));
+            const isSectionActive = isHomePage && activeHomeSectionHref === link.href;
+            const isActive = isRouteActive || isSectionActive;
 
             if (link.href === '/services') {
               return (
@@ -115,11 +175,15 @@ export const Navbar: React.FC = () => {
                   >
                     <span>{link.name}</span>
                     <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-                    <span
-                      className={`pointer-events-none absolute -bottom-0.5 left-0 right-0 h-px bg-[#E8C27A] origin-left transition-transform duration-200 ${
-                        isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                      }`}
-                    />
+                    {isActive ? (
+                      <motion.span
+                        layoutId={prefersReduced ? undefined : 'navbar-active-underline'}
+                        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                        className="pointer-events-none absolute -bottom-0.5 left-0 right-0 h-px bg-[#E8C27A]"
+                      />
+                    ) : (
+                      <span className="pointer-events-none absolute -bottom-0.5 left-0 right-0 h-px bg-[#E8C27A] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200" />
+                    )}
                   </Link>
 
                   {openDropdown === 'services' && (
@@ -150,11 +214,15 @@ export const Navbar: React.FC = () => {
                 }`}
               >
                 <span>{link.name}</span>
-                <span
-                  className={`pointer-events-none absolute -bottom-0.5 left-0 right-0 h-px bg-[#E8C27A] origin-left transition-transform duration-200 ${
-                    isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                  }`}
-                />
+                {isActive ? (
+                  <motion.span
+                    layoutId={prefersReduced ? undefined : 'navbar-active-underline'}
+                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    className="pointer-events-none absolute -bottom-0.5 left-0 right-0 h-px bg-[#E8C27A]"
+                  />
+                ) : (
+                  <span className="pointer-events-none absolute -bottom-0.5 left-0 right-0 h-px bg-[#E8C27A] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200" />
+                )}
               </Link>
             );
           })}

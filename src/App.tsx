@@ -9,8 +9,52 @@ import {
   updateMicrosoftClarityConsent,
 } from './lib/analyticsConsent';
 import { detectAiReferralSource, trackConversionEvent } from './lib/conversion';
+import { initLenisAndGsap, refreshScrollTriggers, scrollToTarget } from './lib/scroll';
 
 const AI_REFERRAL_SESSION_KEY = 'yazhven.ai-referral-logged';
+
+const ScrollRuntimeManager: React.FC = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    const cleanup = initLenisAndGsap();
+
+    const handleAnchorClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest('a[href^="#"]');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+      const dest = document.querySelector(href);
+      if (dest) {
+        event.preventDefault();
+        scrollToTarget(dest as HTMLElement, { offset: -80 });
+      }
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+    return () => {
+      document.removeEventListener('click', handleAnchorClick);
+      cleanup();
+    };
+  }, []);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      if (hash) {
+        const dest = document.querySelector(hash);
+        if (dest) {
+          scrollToTarget(dest as HTMLElement, { offset: -80 });
+        }
+      }
+      refreshScrollTriggers();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [pathname, hash]);
+
+  return null;
+};
 
 const FirebaseAnalyticsTracker: React.FC = () => {
   const { pathname, search } = useLocation();
@@ -58,6 +102,7 @@ const FirebaseAnalyticsTracker: React.FC = () => {
 export function App() {
   return (
     <BrowserRouter>
+      <ScrollRuntimeManager />
       <FirebaseAnalyticsTracker />
       <AIEngineProvider>
         <AppRouter />

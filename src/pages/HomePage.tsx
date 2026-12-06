@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,17 +22,24 @@ import { PageContainer } from '../components/layout/PageContainer';
 import { BackgroundVideo } from '../components/video/BackgroundVideo';
 import { Hero } from '../components/sections/Hero';
 import {
+  CountUp,
+  EyebrowDraw,
   FadeUp,
+  Parallax,
   ParallaxPanel,
+  Reveal,
   ScrollDepthReveal,
   ScrollFlowTicker,
   ScrollRevealLine,
   ScrollStoryTrack,
   SectionFlowRail,
+  SplitText,
+  StaggerCards,
   StaggerGrid,
   StaggerItem,
   type FlowChapter,
 } from '../components/animation';
+import { ensureScrollTriggerRegistered, isTestEnvironment } from '../lib/scroll';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ProjectInterfacePreview } from '../components/work/ProjectInterfacePreview';
@@ -114,6 +124,14 @@ const FLOW_SECONDARY_ITEMS = [
 
 export const HomePage: React.FC = () => {
   const [pricingTab, setPricingTab] = useState<'website' | 'webapp' | 'addons'>('website');
+  const [activeProcessStep, setActiveProcessStep] = useState<number>(0);
+
+  const pageScopeRef = useRef<HTMLDivElement>(null);
+  const servicesRowRef = useRef<HTMLDivElement>(null);
+  const servicesTitleRef = useRef<HTMLDivElement>(null);
+  const servicesGridRef = useRef<HTMLDivElement>(null);
+  const processListRef = useRef<HTMLDivElement>(null);
+  const processVerticalLineRef = useRef<HTMLDivElement>(null);
 
   const prefersReducedMotion = useReducedMotion();
   const heroPrimaryCta = getExperimentCopy('hero-primary-cta');
@@ -126,6 +144,68 @@ export const HomePage: React.FC = () => {
     recordExperimentImpression('hero-primary-cta', heroPrimaryCta.variant);
     recordExperimentImpression('hero-subheadline-focus', heroSubheadline.variant);
   }, [heroPrimaryCta.variant, heroSubheadline.variant]);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion || isTestEnvironment()) return;
+      ensureScrollTriggerRegistered();
+
+      const mm = gsap.matchMedia();
+
+      // Desktop-only sticky/pinned title in Services section (disabled on mobile/tablet)
+      mm.add('(min-width: 1024px)', () => {
+        if (!servicesRowRef.current || !servicesTitleRef.current || !servicesGridRef.current) {
+          return;
+        }
+        ScrollTrigger.create({
+          trigger: servicesRowRef.current,
+          start: 'top 104px',
+          end: () => {
+            const gridH = servicesGridRef.current?.offsetHeight ?? 0;
+            const titleH = servicesTitleRef.current?.offsetHeight ?? 0;
+            return `+=${Math.max(0, gridH - titleH)}`;
+          },
+          pin: servicesTitleRef.current,
+          pinSpacing: false,
+          invalidateOnRefresh: true,
+        });
+      });
+
+      // Vertical process line fill + active step illumination as steps cross viewport center
+      if (processVerticalLineRef.current && processListRef.current) {
+        gsap.fromTo(
+          processVerticalLineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: processListRef.current,
+              start: 'top 65%',
+              end: 'bottom 45%',
+              scrub: 0.6,
+            },
+          },
+        );
+      }
+
+      if (processListRef.current) {
+        const stepEls = processListRef.current.querySelectorAll('[data-process-step]');
+        stepEls.forEach((stepEl, index) => {
+          ScrollTrigger.create({
+            trigger: stepEl,
+            start: 'top 62%',
+            end: 'bottom 38%',
+            onEnter: () => setActiveProcessStep(index),
+            onEnterBack: () => setActiveProcessStep(index),
+          });
+        });
+      }
+
+      return () => mm.revert();
+    },
+    { scope: pageScopeRef, dependencies: [prefersReducedMotion] },
+  );
 
   usePageMeta(
     'Yazhven Technologies | Software & AI Development Studio',
@@ -161,36 +241,58 @@ export const HomePage: React.FC = () => {
       {/* ========================================================= */}
       {/* MAIN CONTENT SURFACE                                      */}
       {/* ========================================================= */}
-      <div className="relative z-10 bg-white text-slate-900 rounded-t-[28px] sm:rounded-t-[36px] shadow-[0_-24px_80px_rgba(15,23,42,0.28)] overflow-x-clip">
+      <div
+        ref={pageScopeRef}
+        className="relative z-10 bg-white text-slate-900 rounded-t-[28px] sm:rounded-t-[36px] shadow-[0_-24px_80px_rgba(15,23,42,0.28)] overflow-x-clip"
+      >
         {/* ========================================================= */}
         {/* 2. COMPANY INTRODUCTION & CORE EXPERTISE                  */}
         {/* ========================================================= */}
-        <section id="expertise" className="py-20 sm:py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <FadeUp className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200">
+        <section id="expertise" className="relative py-20 sm:py-24 bg-white overflow-hidden">
+          {/* Differential subtle parallax ambient glow layers (0.2x & 0.4x) */}
+          <Parallax
+            speed={0.2}
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute -top-12 -right-24 h-72 w-72 rounded-full bg-sky-200/25 blur-3xl"
+          >
+            <span />
+          </Parallax>
+          <Parallax
+            speed={0.4}
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute bottom-8 -left-24 h-64 w-64 rounded-full bg-violet-200/20 blur-3xl"
+          >
+            <span />
+          </Parallax>
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                   01 / SOFTWARE, WEBSITE &amp; AI DEVELOPMENT STUDIO · TAMIL NADU, INDIA
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                </EyebrowDraw>
+                <SplitText as="h2" className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                   Software engineered for{' '}
                   <span className="bg-gradient-to-r from-[#0EA5E9] to-[#7C3AED] bg-clip-text text-transparent">
                     real business growth.
                   </span>
-                </h2>
+                </SplitText>
               </div>
-              <p className="text-sm text-slate-600 max-w-md leading-relaxed">
-                {companyData.shortBio} Based in {companyData.contact.location}.
-              </p>
-            </FadeUp>
+              <Reveal y={24} delay={0.15} scrubOpacity className="max-w-md">
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {companyData.shortBio} Based in {companyData.contact.location}.
+                </p>
+              </Reveal>
+            </div>
 
-            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <StaggerCards className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {CORE_PILLARS.map((pillar) => {
                 const Icon = pillar.icon;
                 return (
-                  <StaggerItem
+                  <div
                     key={pillar.id}
-                    className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-6 space-y-3 hover:border-violet-400/70 hover:shadow-md transition-all shadow-xs"
+                    data-stagger-card=""
+                    className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-6 space-y-3 hover:border-violet-400/70 hover:shadow-md hover:-translate-y-1.5 transition-all duration-300 shadow-xs"
                   >
                     <div className="flex items-center justify-between">
                       <div className="h-9 w-9 rounded-md bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white flex items-center justify-center shadow-xs">
@@ -200,10 +302,10 @@ export const HomePage: React.FC = () => {
                     </div>
                     <h3 className="text-base font-bold text-slate-900">{pillar.title}</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">{pillar.description}</p>
-                  </StaggerItem>
+                  </div>
                 );
               })}
-            </StaggerGrid>
+            </StaggerCards>
           </div>
           <ScrollRevealLine className="mt-16" />
         </section>
@@ -225,18 +327,20 @@ export const HomePage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                   02 / REAL PRICING &amp; PACKAGES
-                </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight">
+                </EyebrowDraw>
+                <SplitText as="h2" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight">
                   Simple pricing for{' '}
                   <span className="bg-gradient-to-r from-[#0EA5E9] to-[#7C3AED] bg-clip-text text-transparent">
                     small &amp; growing businesses.
                   </span>
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Transparent website packages, separate custom web application tiers, and clear add-on pricing—no hidden fees.
-                </p>
+                </SplitText>
+                <Reveal y={24} delay={0.15}>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Transparent website packages, separate custom web application tiers, and clear add-on pricing—no hidden fees.
+                  </p>
+                </Reveal>
               </div>
 
               {/* Interactive Pricing Tabs */}
@@ -279,9 +383,9 @@ export const HomePage: React.FC = () => {
                 {websitePackagesData.map((pkg) => (
                   <div
                     key={pkg.id}
-                    className={`relative flex flex-col justify-between rounded-xl p-6 sm:p-8 border transition-all ${pkg.popular
+                    className={`relative flex flex-col justify-between rounded-xl p-6 sm:p-8 border transition-all duration-300 hover:-translate-y-1.5 ${pkg.popular
                       ? 'bg-gradient-to-b from-[#1E1B4B] to-[#2E1065] text-white border-2 border-[#38BDF8] shadow-2xl'
-                      : 'bg-white text-slate-900 border-slate-200 hover:border-violet-400/70 shadow-xs'
+                      : 'bg-white text-slate-900 border-slate-200 hover:border-violet-400/70 shadow-xs hover:shadow-md'
                       }`}
                   >
                     {pkg.popular && (
@@ -446,45 +550,52 @@ export const HomePage: React.FC = () => {
         {/* 4. SERVICES DIRECTORY (ALL 9 DEDICATED SERVICES)          */}
         {/* ========================================================= */}
         <section id="services" className="py-20 border-b border-slate-200 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <FadeUp className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
-                  03 / OUR SERVICES
-                </span>
-                <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">
-                  Nine specialized services
-                </h2>
-              </div>
-              <Link
-                to="/services"
-                className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
-              >
-                <span>Explore All Services</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </FadeUp>
-
-            <StaggerGrid staggerDelay={0.045} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {dedicatedServicesData.map((svc) => (
-                <StaggerItem key={svc.slug}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div ref={servicesRowRef} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              {/* Pinned title column on desktop (>=1024px); stacks cleanly on mobile/tablet */}
+              <div ref={servicesTitleRef} className="lg:col-span-4 space-y-4">
+                <div>
+                  <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                    03 / OUR SERVICES
+                  </EyebrowDraw>
+                  <SplitText as="h2" className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">
+                    Nine specialized services
+                  </SplitText>
+                </div>
+                <Reveal y={24} delay={0.15}>
                   <Link
-                    to={`/services/${svc.slug}`}
-                    className="group block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-violet-400/70 hover:shadow-md transition-all space-y-2"
+                    to="/services"
+                    className="text-xs font-bold text-violet-700 hover:text-sky-700 hover:underline inline-flex items-center gap-1"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-violet-700 transition-colors">
-                        {svc.title}
-                      </h3>
-                      <ArrowUpRight className="w-4 h-4 text-sky-700 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                      {svc.tagline}
-                    </p>
+                    <span>Explore All Services</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
+                </Reveal>
+              </div>
+
+              <div ref={servicesGridRef} className="lg:col-span-8">
+                <StaggerCards stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {dedicatedServicesData.map((svc) => (
+                    <div key={svc.slug} data-stagger-card="">
+                      <Link
+                        to={`/services/${svc.slug}`}
+                        className="group block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-violet-400/70 hover:shadow-md hover:-translate-y-1.5 transition-all duration-300 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm font-bold text-slate-900 group-hover:text-violet-700 transition-colors">
+                            {svc.title}
+                          </h3>
+                          <ArrowUpRight className="w-4 h-4 text-sky-700 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                          {svc.tagline}
+                        </p>
+                      </Link>
+                    </div>
+                  ))}
+                </StaggerCards>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -497,12 +608,12 @@ export const HomePage: React.FC = () => {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200">
                 <div className="space-y-1">
-                  <span className="text-xs font-mono font-semibold text-sky-700 uppercase tracking-wider block">
+                  <EyebrowDraw className="text-xs font-mono font-semibold text-sky-700 uppercase tracking-wider">
                     04A / FEATURED PRODUCTS
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  </EyebrowDraw>
+                  <SplitText as="h2" className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                     Proprietary tools &amp; AI modules
-                  </h2>
+                  </SplitText>
                 </div>
                 <Link
                   to="/products"
@@ -513,11 +624,12 @@ export const HomePage: React.FC = () => {
                 </Link>
               </div>
 
-              <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <StaggerCards className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {productsData.slice(0, 3).map((prod) => (
-                  <StaggerItem
+                  <div
                     key={prod.id}
-                    className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 shadow-xs hover:border-violet-400/70 hover:shadow-md transition-all flex flex-col justify-between"
+                    data-stagger-card=""
+                    className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 shadow-xs hover:border-violet-400/70 hover:shadow-md hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -548,22 +660,22 @@ export const HomePage: React.FC = () => {
                         </Link>
                       )}
                     </div>
-                  </StaggerItem>
+                  </div>
                 ))}
-              </StaggerGrid>
+              </StaggerCards>
             </div>
 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
               <div className="space-y-2">
-                <span className="text-xs font-mono font-semibold text-sky-700 uppercase tracking-wider block">
+                <EyebrowDraw className="text-xs font-mono font-semibold text-sky-700 uppercase tracking-wider">
                   04B / FEATURED PROJECTS
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                </EyebrowDraw>
+                <SplitText as="h2" className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                   Verified systems.{' '}
                   <span className="bg-gradient-to-r from-[#0EA5E9] to-[#7C3AED] bg-clip-text text-transparent">
                     Real deployments.
                   </span>
-                </h2>
+                </SplitText>
               </div>
               <Button
                 to="/work"
@@ -580,7 +692,7 @@ export const HomePage: React.FC = () => {
                 const isEven = idx % 2 === 0;
                 return (
                   <ScrollDepthReveal key={project.id}>
-                    <div className="bg-white rounded-xl border border-slate-200 hover:border-violet-400/70 hover:shadow-md p-6 sm:p-8 shadow-xs transition-all">
+                    <div className="bg-white rounded-xl border border-slate-200 hover:border-violet-400/70 hover:shadow-md hover:-translate-y-1.5 p-6 sm:p-8 shadow-xs transition-all duration-300">
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                         <div
                           className={`space-y-4 ${isEven ? 'lg:col-span-6' : 'lg:col-span-6 lg:order-2'}`}
@@ -662,16 +774,16 @@ export const HomePage: React.FC = () => {
         {/* ========================================================= */}
         <section id="process" className="py-20 bg-white border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-            {/* 4-Phase Process with Scroll-Scrubbed Flow Beam */}
+            {/* 4-Phase Process with Vertical + Horizontal Illuminating Flow */}
             <div className="space-y-6">
-              <FadeUp className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                  <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                     05 / OUR DEVELOPMENT PROCESS
-                  </span>
-                  <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">
+                  </EyebrowDraw>
+                  <SplitText as="h2" className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">
                     From idea to production launch
-                  </h2>
+                  </SplitText>
                 </div>
                 <Link
                   to="/process"
@@ -680,23 +792,48 @@ export const HomePage: React.FC = () => {
                   <span>Full 9-Stage Process</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-              </FadeUp>
+              </div>
 
               <ScrollStoryTrack>
-                <StaggerGrid className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {companyData.process.map((step) => (
-                    <StaggerItem
-                      key={step.step}
-                      className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-5 space-y-2.5 shadow-xs hover:border-violet-400/70 hover:shadow-md transition-all"
-                    >
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white font-mono font-bold text-xs shadow-xs">
-                        {step.step}
-                      </span>
-                      <h3 className="text-base font-bold text-slate-900">{step.title}</h3>
-                      <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
-                    </StaggerItem>
-                  ))}
-                </StaggerGrid>
+                <div ref={processListRef} className="relative pl-5 lg:pl-0">
+                  {/* Vertical progress track on mobile/tablet */}
+                  <div
+                    aria-hidden="true"
+                    className="lg:hidden absolute left-1.5 top-2 bottom-2 w-[2px] rounded-full bg-slate-200 overflow-hidden"
+                  >
+                    <div
+                      ref={processVerticalLineRef}
+                      className="h-full w-full origin-top bg-gradient-to-b from-[#0EA5E9] to-[#7C3AED] will-change-transform"
+                    />
+                  </div>
+                  <StaggerGrid className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {companyData.process.map((step, idx) => {
+                      const isLit = !prefersReducedMotion && activeProcessStep === idx;
+                      return (
+                        <StaggerItem
+                          key={step.step}
+                          className={`rounded-xl border p-5 space-y-2.5 transition-all duration-300 hover:-translate-y-1.5 ${
+                            isLit
+                              ? 'border-sky-400/90 bg-white shadow-lg ring-1 ring-sky-300/60'
+                              : 'border-slate-200 bg-[#F8FAFF] shadow-xs hover:border-violet-400/70 hover:shadow-md'
+                          }`}
+                        >
+                          <div data-process-step="" className="space-y-2.5">
+                            <span
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-sm bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white font-mono font-bold text-xs shadow-xs transition-transform duration-300 ${
+                                isLit ? 'scale-110' : ''
+                              }`}
+                            >
+                              {step.step}
+                            </span>
+                            <h3 className="text-base font-bold text-slate-900">{step.title}</h3>
+                            <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
+                          </div>
+                        </StaggerItem>
+                      );
+                    })}
+                  </StaggerGrid>
+                </div>
               </ScrollStoryTrack>
             </div>
 
@@ -766,14 +903,14 @@ export const HomePage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             {/* Verified Technology Stack */}
             <div className="space-y-6">
-              <FadeUp className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                  <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                     08 / TECHNOLOGIES &amp; EXPERTISE
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                  </EyebrowDraw>
+                  <SplitText as="h2" className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
                     Verified production stack
-                  </h2>
+                  </SplitText>
                 </div>
                 <Link
                   to="/technologies"
@@ -782,13 +919,14 @@ export const HomePage: React.FC = () => {
                   <span>Full 8-Category Stack</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-              </FadeUp>
+              </div>
 
-              <StaggerGrid staggerDelay={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <StaggerCards stagger={0.09} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {technologyCategoriesData.slice(0, 6).map((cat) => (
-                  <StaggerItem
+                  <div
                     key={cat.id}
-                    className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs hover:border-violet-400/70 transition-all"
+                    data-stagger-card=""
+                    className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-xs hover:border-violet-400/70 hover:-translate-y-1.5 hover:shadow-md transition-all duration-300"
                   >
                     <h3 className="text-sm font-bold text-slate-900">{cat.title}</h3>
                     <div className="flex flex-wrap gap-1.5">
@@ -801,9 +939,9 @@ export const HomePage: React.FC = () => {
                         </span>
                       ))}
                     </div>
-                  </StaggerItem>
+                  </div>
                 ))}
-              </StaggerGrid>
+              </StaggerCards>
             </div>
 
             {/* Client Testimonials & Truthful Verification Policy */}
@@ -811,12 +949,12 @@ export const HomePage: React.FC = () => {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                    <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                       09 / CLIENT OUTCOMES &amp; TESTIMONIALS
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                    </EyebrowDraw>
+                    <SplitText as="h2" className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
                       Verified system metrics &amp; authentic client feedback policy
-                    </h2>
+                    </SplitText>
                   </div>
                   <Link
                     to="/testimonials"
@@ -827,23 +965,28 @@ export const HomePage: React.FC = () => {
                   </Link>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
-                  We never fabricate synthetic client quotes. Every outcome below reflects verified engineering deployments and open-source benchmarks; verified client reviews can be submitted directly on our testimonials page.
-                </p>
+                <Reveal y={24} delay={0.15} scrubOpacity className="max-w-3xl">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    We never fabricate synthetic client quotes. Every outcome below reflects verified engineering deployments and open-source benchmarks; verified client reviews can be submitted directly on our testimonials page.
+                  </p>
+                </Reveal>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {projectsData.slice(0, 3).map((proj) => (
                     <Link
                       key={proj.id}
                       to={`/work/${proj.slug}`}
-                      className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-4 hover:border-violet-400/70 transition-colors space-y-2"
+                      className="rounded-xl border border-slate-200 bg-[#F8FAFF] p-4 hover:border-violet-400/70 hover:-translate-y-1.5 hover:shadow-md transition-all duration-300 space-y-2"
                     >
                       <p className="text-[11px] font-mono font-semibold text-sky-700">{proj.category}</p>
                       <p className="text-sm font-bold text-slate-900">{proj.title}</p>
                       <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-600">
                         {proj.metrics.map((m) => (
                           <span key={m.label}>
-                            <strong className="text-violet-700">{m.value}</strong> {m.label}
+                            <strong className="text-violet-700">
+                              <CountUp value={m.value} />
+                            </strong>{' '}
+                            {m.label}
                           </span>
                         ))}
                       </div>
@@ -857,12 +1000,12 @@ export const HomePage: React.FC = () => {
             <FadeUp className="rounded-2xl border border-slate-200 bg-[#F8FAFF] p-6 sm:p-8 space-y-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
                 <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
+                  <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-700">
                     10 / DIRECT ANSWERS FOR BUYERS &amp; FOUNDERS
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                  </EyebrowDraw>
+                  <SplitText as="h2" className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
                     Key questions about working with Yazhven Technologies
-                  </h2>
+                  </SplitText>
                 </div>
                 <Link
                   to="/faq"
@@ -916,20 +1059,38 @@ export const HomePage: React.FC = () => {
         {/* ========================================================= */}
         {/* 7. PRIVATE IN-BROWSER AI + CALL TO ACTION                 */}
         {/* ========================================================= */}
-        <section id="contact" className="py-20 bg-gradient-to-br from-[#1E1B4B] via-[#261E63] to-[#2E1065] border-t border-violet-500/30 text-white">
-          <ScrollDepthReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="contact" className="relative py-20 bg-gradient-to-br from-[#1E1B4B] via-[#261E63] to-[#2E1065] border-t border-violet-500/30 text-white overflow-hidden">
+          {/* Differential subtle parallax ambient glow layers (0.2x & 0.4x) */}
+          <Parallax
+            speed={0.2}
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute -top-20 -left-24 h-80 w-80 rounded-full bg-[#38BDF8]/15 blur-3xl"
+          >
+            <span />
+          </Parallax>
+          <Parallax
+            speed={0.4}
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute -bottom-24 right-8 h-72 w-72 rounded-full bg-[#7C3AED]/25 blur-3xl"
+          >
+            <span />
+          </Parallax>
+
+          <Reveal scale={0.9} y={28} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#38BDF8]">
                   <ShieldCheck className="w-4 h-4" />
                   <span>PROJECT INQUIRIES &amp; INSTANT AI STUDIO</span>
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <SplitText as="h2" className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
                   Ready to discuss your website or software project?
-                </h2>
-                <p className="text-sm text-slate-200 max-w-xl leading-relaxed">
-                  Get a clear quote tailored to your requirements—or ask our private in-browser AI assistant about packages, timelines, and technical stack.
-                </p>
+                </SplitText>
+                <Reveal y={24} delay={0.15}>
+                  <p className="text-sm text-slate-200 max-w-xl leading-relaxed">
+                    Get a clear quote tailored to your requirements—or ask our private in-browser AI assistant about packages, timelines, and technical stack.
+                  </p>
+                </Reveal>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Button
                     to="/contact?mode=quotation"
@@ -1009,7 +1170,7 @@ export const HomePage: React.FC = () => {
                 </ul>
               </div>
             </div>
-          </ScrollDepthReveal>
+          </Reveal>
         </section>
       </div>
     </PageContainer>

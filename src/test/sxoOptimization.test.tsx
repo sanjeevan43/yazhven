@@ -33,14 +33,14 @@ describe('SXO Master Implementation: CRO, Funnel, Accessibility & Experiment Fra
       </AIEngineProvider>,
     );
 
-    const consultLinks = screen.getAllByRole('link', { name: /Get Free Consultation/i });
+    const consultLinks = screen.getAllByRole('link', { name: /Talk to Us, It's Free/i });
     expect(
       consultLinks.some((el) => el.getAttribute('href') === '/contact?source=hero&mode=consultation'),
     ).toBe(true);
-    expect(screen.getByRole('link', { name: /Explore Our Work/i })).toHaveAttribute('href', '/work');
-    expect(screen.getByText('100% client ownership')).toBeInTheDocument();
-    expect(screen.getByText('Private AI, your data stays yours')).toBeInTheDocument();
-    expect(screen.getByText('Transparent pricing from ₹6,000')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /See What We've Built/i })).toHaveAttribute('href', '/work');
+    expect(screen.getByText('You own everything we build')).toBeInTheDocument();
+    expect(screen.getByText('Your data never leaves your control')).toBeInTheDocument();
+    expect(screen.getByText('Clear pricing, no surprises')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Open Yazhven AI Assistant/i }),
     ).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe('SXO Master Implementation: CRO, Funnel, Accessibility & Experiment Fra
       'contact-form-intro',
     ]);
     expect(getExperimentVariant('hero-primary-cta')).toBe('A');
-    expect(getExperimentCopy('hero-primary-cta').text).toBe('Get Free Consultation');
+    expect(getExperimentCopy('hero-primary-cta').text).toBe("Talk to Us, It's Free");
 
     const earlyEval = evaluateExperimentStatus(25, 4, 25, 9, 100);
     expect(earlyEval.sampleReady).toBe(false);

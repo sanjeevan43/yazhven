@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, HelpCircle } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
-import { FadeUp, PageHeroReveal, ScrollRevealLine, StaggerGrid, StaggerItem } from '../components/animation';
+import { EyebrowDraw, FadeUp, PageHeroReveal, ScrollRevealLine, SplitText, StaggerGrid, StaggerItem } from '../components/animation';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ServiceCard } from '../components/ui/ServiceCard';
@@ -54,12 +54,12 @@ export const ServicesPage: React.FC = () => {
         <div className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
+              <EyebrowDraw className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600">
                 9 Dedicated Service Pages
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+              </EyebrowDraw>
+              <SplitText as="h2" className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
                 Explore Every Service Specification
-              </h2>
+              </SplitText>
             </div>
             <Link
               to="/pricing"
@@ -75,7 +75,7 @@ export const ServicesPage: React.FC = () => {
               <FadeUp
                 key={item.slug}
                 delay={idx * 0.04}
-                className="flex flex-col justify-between bg-white rounded-lg border border-slate-200 p-6 shadow-xs hover:border-violet-400/70 transition-colors"
+                className="flex flex-col justify-between bg-white rounded-lg border border-slate-200 p-6 shadow-xs hover:border-violet-400/70 hover:-translate-y-1.5 hover:shadow-md transition-all duration-300"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-[11px] font-mono text-sky-600">

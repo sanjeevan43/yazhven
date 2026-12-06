@@ -109,17 +109,21 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
 
     gsap.registerPlugin(ScrollTrigger);
     const layer = parallaxLayerRef.current;
-    const tween = gsap.to(layer, {
-      yPercent: -6,
-      scale: 1.04,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: document.body,
-        start: 'top top',
-        end: '+=900',
-        scrub: 0.7,
+    const tween = gsap.fromTo(
+      layer,
+      { scale: 1, yPercent: 0 },
+      {
+        scale: 1.08,
+        yPercent: -4,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.body,
+          start: 'top top',
+          end: '+=900',
+          scrub: 0.7,
+        },
       },
-    });
+    );
 
     return () => {
       tween.scrollTrigger?.kill();

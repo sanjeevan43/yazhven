@@ -100,12 +100,15 @@ describe('Complete 29-Page Website Content Structure', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /We build not a website — we build trust\./i }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Your business deserves a website you can truly trust\./i,
+      }),
     ).toBeInTheDocument();
 
     const heroSection = screen.getByRole('region', { name: /Yazhven Technologies Hero/i });
-    const consultCta = screen.getByRole('link', { name: /Get Free Consultation/i });
-    const workCta = screen.getByRole('link', { name: /Explore Our Work/i });
+    const consultCta = screen.getByRole('link', { name: /Talk to Us, It's Free/i });
+    const workCta = screen.getByRole('link', { name: /See What We've Built/i });
     expect(heroSection).toContainElement(consultCta);
     expect(heroSection).toContainElement(workCta);
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { ProjectItem } from '../../types';
 import { Badge } from './Badge';
+import { CountUp } from '../animation';
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -10,7 +11,7 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   return (
-    <div className="group relative flex flex-col justify-between bg-white rounded-xl border border-slate-200 hover:border-violet-400/70 shadow-xs hover:shadow-card-hover transition-all duration-300 overflow-hidden">
+    <div className="group relative flex flex-col justify-between bg-white rounded-xl border border-slate-200 hover:border-violet-400/70 shadow-xs hover:shadow-card-hover hover:-translate-y-1.5 transition-all duration-300 overflow-hidden">
       <div className="h-1 w-full bg-gradient-to-r from-[#38BDF8] via-[#6366F1] to-[#7C3AED]" />
       {/* Card Header & Visual Ribbon */}
       <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
@@ -60,7 +61,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 className="bg-white p-2 rounded-sm border border-sky-100 text-center"
               >
                 <div className="text-xs sm:text-sm font-extrabold text-violet-700">
-                  {metric.value}
+                  <CountUp value={metric.value} />
                 </div>
                 <div className="text-[10px] text-slate-600 font-medium truncate">
                   {metric.label}

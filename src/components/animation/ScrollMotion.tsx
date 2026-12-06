@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useScroll,
   useSpring,
   useTransform,
@@ -11,21 +12,28 @@ import {
 } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { scrollToTarget, isTestEnvironment, ensureScrollTriggerRegistered } from '../../lib/scroll';
+import { useScrollProgress } from './ScrollPrimitives';
 
 const EDITORIAL_EASE = [0.16, 1, 0.36, 1] as const;
 const SPRING_SMOOTH = { stiffness: 120, damping: 24, restDelta: 0.001 } as const;
 
 /**
- * Continuous top scroll-progress indicator using GPU-accelerated scaleX.
+ * Continuous top scroll-progress indicator using GPU-accelerated scaleX (teal -> white).
  */
 export const ScrollProgressBar: React.FC<{ className?: string }> = ({ className = '' }) => {
   const prefersReduced = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 26,
+  const { progress } = useScrollProgress();
+  const rawProgress = useMotionValue(0);
+  const scaleX = useSpring(rawProgress, {
+    stiffness: 180,
+    damping: 28,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    rawProgress.set(progress);
+  }, [progress, rawProgress]);
 
   if (prefersReduced) return null;
 
@@ -33,7 +41,7 @@ export const ScrollProgressBar: React.FC<{ className?: string }> = ({ className 
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className={`fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#D9A94F] via-[#E8C27A] to-[#F3D89B] pointer-events-none ${className}`}
+      className={`fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#2DD4BF] via-[#67E8F9] to-white pointer-events-none will-change-transform ${className}`}
     />
   );
 };
@@ -56,10 +64,7 @@ export const ScrollToTopButton: React.FC = () => {
   }, []);
 
   const handleScrollTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReduced ? 'auto' : 'smooth',
-    });
+    scrollToTarget(0, { offset: 0 });
   };
 
   return (
@@ -75,7 +80,7 @@ export const ScrollToTopButton: React.FC = () => {
           transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
           whileHover={prefersReduced ? undefined : { y: -2, scale: 1.05 }}
           whileTap={prefersReduced ? undefined : { scale: 0.96 }}
-          className="fixed bottom-6 left-4 sm:left-8 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-violet-200 bg-white/95 text-violet-700 shadow-lg backdrop-blur-md transition-colors hover:border-sky-400 hover:text-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-400"
+          className="fixed bottom-6 left-4 sm:left-8 z-[45] inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-[#07080d]/85 text-[#F5F1E8]/85 shadow-[0_8px_28px_rgba(4,6,10,0.45)] backdrop-blur-xl transition-colors hover:border-[#67E8F9]/70 hover:text-[#67E8F9] focus:outline-none focus:ring-2 focus:ring-[#67E8F9]"
         >
           <ArrowUp className="h-4 w-4" />
         </motion.button>
@@ -351,7 +356,8 @@ export const ScrollDepthReveal: React.FC<{
 };
 
 /**
- * Dual-track scroll-scrubbed marquee band that glides horizontally in direct sync with vertical scroll.
+ * Dual-track infinite marquee that runs continuously, slows gracefully on hover,
+ * and subtly accelerates with active vertical scroll velocity.
  */
 export const ScrollFlowTicker: React.FC<{
   primaryItems: string[];
@@ -360,16 +366,90 @@ export const ScrollFlowTicker: React.FC<{
 }> = ({ primaryItems, secondaryItems, className = '' }) => {
   const prefersReduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 22, restDelta: 0.001 });
-  const xPrimary = useTransform(smooth, [0, 1], [32, -160]);
-  const xSecondary = useTransform(smooth, [0, 1], [-160, 32]);
+  const trackOneRef = useRef<HTMLDivElement>(null);
+  const trackTwoRef = useRef<HTMLDivElement>(null);
+  const tweensRef = useRef<gsap.core.Tween[]>([]);
+  const hoveredRef = useRef(false);
 
-  const renderTrack = (items: string[], accent: 'sky' | 'violet') => (
-    <div className="flex items-center gap-3 whitespace-nowrap">
+  useEffect(() => {
+    if (
+      prefersReduced ||
+      typeof window === 'undefined' ||
+      isTestEnvironment() ||
+      !trackOneRef.current ||
+      !trackTwoRef.current
+    ) {
+      return;
+    }
+
+    ensureScrollTriggerRegistered();
+
+    const tweenOne = gsap.fromTo(
+      trackOneRef.current,
+      { xPercent: 0 },
+      { xPercent: -50, duration: 36, ease: 'none', repeat: -1 },
+    );
+    const tweenTwo = gsap.fromTo(
+      trackTwoRef.current,
+      { xPercent: -50 },
+      { xPercent: 0, duration: 40, ease: 'none', repeat: -1 },
+    );
+
+    tweensRef.current = [tweenOne, tweenTwo];
+
+    let settleTimeout = 0;
+    const velocityTrigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => {
+        if (hoveredRef.current) return;
+        const speedBoost = Math.min(2.4, 1 + Math.abs(self.getVelocity()) / 1400);
+        tweensRef.current.forEach((tw) => {
+          gsap.to(tw, { timeScale: speedBoost, duration: 0.25, overwrite: true });
+        });
+        window.clearTimeout(settleTimeout);
+        settleTimeout = window.setTimeout(() => {
+          if (!hoveredRef.current) {
+            tweensRef.current.forEach((tw) => {
+              gsap.to(tw, { timeScale: 1, duration: 0.6, overwrite: true });
+            });
+          }
+        }, 160);
+      },
+    });
+
+    return () => {
+      window.clearTimeout(settleTimeout);
+      velocityTrigger.kill();
+      tweenOne.kill();
+      tweenTwo.kill();
+      tweensRef.current = [];
+    };
+  }, [prefersReduced]);
+
+  const handleMouseEnter = () => {
+    hoveredRef.current = true;
+    tweensRef.current.forEach((tw) => {
+      gsap.to(tw, { timeScale: 0.25, duration: 0.35, overwrite: true });
+    });
+  };
+
+  const handleMouseLeave = () => {
+    hoveredRef.current = false;
+    tweensRef.current.forEach((tw) => {
+      gsap.to(tw, { timeScale: 1, duration: 0.45, overwrite: true });
+    });
+  };
+
+  const renderTrack = (
+    items: string[],
+    accent: 'sky' | 'violet',
+    trackRef?: React.RefObject<HTMLDivElement>,
+  ) => (
+    <div
+      ref={trackRef}
+      className="flex w-max items-center gap-3 whitespace-nowrap will-change-transform"
+    >
       {[...items, ...items].map((label, idx) => (
         <span
           key={`${label}-${idx}`}
@@ -394,6 +474,8 @@ export const ScrollFlowTicker: React.FC<{
     <div
       ref={ref}
       aria-hidden="true"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className={`overflow-hidden border-y border-slate-200/80 bg-white py-4 select-none ${className}`}
     >
       <div className="space-y-2.5">
@@ -404,12 +486,8 @@ export const ScrollFlowTicker: React.FC<{
           </>
         ) : (
           <>
-            <motion.div style={{ x: xPrimary }} className="will-change-transform">
-              {renderTrack(primaryItems, 'sky')}
-            </motion.div>
-            <motion.div style={{ x: xSecondary }} className="will-change-transform">
-              {renderTrack(secondaryItems, 'violet')}
-            </motion.div>
+            <div className="overflow-hidden">{renderTrack(primaryItems, 'sky', trackOneRef)}</div>
+            <div className="overflow-hidden">{renderTrack(secondaryItems, 'violet', trackTwoRef)}</div>
           </>
         )}
       </div>
@@ -507,7 +585,7 @@ export const SectionFlowRail: React.FC<{
   const jumpTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      scrollToTarget(el, { offset: -80 });
     }
   };
 
@@ -520,7 +598,7 @@ export const SectionFlowRail: React.FC<{
           animate={{ opacity: 1, x: 0 }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 16 }}
           transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-          className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-2 py-3 shadow-lg backdrop-blur-md"
+          className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-[45] flex-col gap-1.5 rounded-full border border-white/[0.14] bg-[#07080d]/80 px-2 py-3 shadow-[0_10px_30px_rgba(4,6,10,0.45)] backdrop-blur-xl"
         >
           {chapters.map((chap) => {
             const isActive = activeId === chap.id;
@@ -537,11 +615,11 @@ export const SectionFlowRail: React.FC<{
                 <span
                   className={`block rounded-full transition-all duration-200 ${
                     isActive
-                      ? 'h-5 w-2 bg-gradient-to-b from-[#0EA5E9] to-[#7C3AED]'
-                      : 'h-2 w-2 bg-slate-300 group-hover:bg-violet-400'
+                      ? 'h-5 w-2 bg-gradient-to-b from-[#67E8F9] to-white'
+                      : 'h-2 w-2 bg-white/35 group-hover:bg-[#67E8F9]/80'
                   }`}
                 />
-                <span className="pointer-events-none absolute right-7 whitespace-nowrap rounded-md bg-[#1E1B4B] px-2.5 py-1 text-[11px] font-mono font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                <span className="pointer-events-none absolute right-7 whitespace-nowrap rounded-md border border-white/[0.12] bg-[#07080d]/95 px-2.5 py-1 text-[11px] font-mono font-semibold text-white opacity-0 shadow-md backdrop-blur-md transition-opacity group-hover:opacity-100">
                   {chap.code} · {chap.label}
                 </span>
               </button>

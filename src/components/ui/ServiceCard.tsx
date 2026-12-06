@@ -32,7 +32,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service, featured = fa
   return (
     <div
       id={service.id}
-      className={`group relative flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300 ${
+      className={`group relative flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300 hover:-translate-y-1.5 ${
         featured
           ? 'bg-white border-2 border-violet-500/70 shadow-card-hover'
           : 'bg-white border border-slate-200 hover:border-sky-400/70 shadow-xs hover:shadow-card-hover'

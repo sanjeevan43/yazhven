@@ -5,6 +5,7 @@ import { GlassPill } from '../ui/GlassPill';
 import { MagneticButton } from '../ui/MagneticButton';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { trackConversionEvent } from '../../lib/conversion';
+import { scrollToTarget } from '../../lib/scroll';
 import { type VariantKey } from '../../lib/abTesting';
 
 export interface HeroProps {
@@ -15,13 +16,21 @@ export interface HeroProps {
 }
 
 const EASE_CINEMATIC = [0.22, 1, 0.36, 1] as const;
-const LINE_ONE_WORDS = ['We', 'build', 'not', 'a', 'website', '—'];
-const LINE_TWO_LEAD_WORDS = ['we', 'build'];
+const HEADLINE_LEAD_WORDS = [
+  'Your',
+  'business',
+  'deserves',
+  'a',
+  'website',
+  'you',
+  'can',
+  'truly',
+];
 
 const TRUST_ITEMS = [
-  { icon: ShieldCheck, label: '100% client ownership' },
-  { icon: Lock, label: 'Private AI, your data stays yours' },
-  { icon: IndianRupee, label: 'Transparent pricing from ₹6,000' },
+  { icon: ShieldCheck, label: 'You own everything we build' },
+  { icon: Lock, label: 'Your data never leaves your control' },
+  { icon: IndianRupee, label: 'Clear pricing, no surprises' },
 ];
 
 const FILM_GRAIN_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E")`;
@@ -58,16 +67,19 @@ export const Hero: React.FC<HeroProps> = ({
     active: false,
   });
 
-  const { scrollYProgress } = useScroll({
+  const { scrollY, scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
-  // Gentle 20–30px slower content offset relative to scroll
-  const contentY = useTransform(smoothProgress, [0, 1], [0, -26]);
-  const contentOpacity = useTransform(smoothProgress, [0, 0.85], [1, 0.12]);
+  // Content moves slower than scroll (0 -> -80px), fades to 0.2, scales to 0.96 as it leaves
+  const contentY = useTransform(smoothProgress, [0, 1], [0, -80]);
+  const contentOpacity = useTransform(smoothProgress, [0, 0.9], [1, 0.2]);
+  const contentScale = useTransform(smoothProgress, [0, 1], [1, 0.96]);
   // Mild scrim deepen only as user scrolls down out of hero
   const extraScrimOpacity = useTransform(smoothProgress, [0, 1], [0, 0.35]);
+  // Minimal scroll indicator fades out across the first 100px of scroll
+  const indicatorScrollOpacity = useTransform(scrollY, [0, 100], [1, 0]);
 
   useEffect(() => {
     if (prefersReduced || typeof window === 'undefined') return;
@@ -90,10 +102,7 @@ export const Hero: React.FC<HeroProps> = ({
   }, [prefersReduced]);
 
   const handleScrollClick = () => {
-    const target = document.getElementById(scrollTargetId);
-    if (target) {
-      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
-    }
+    scrollToTarget(`#${scrollTargetId}`, { offset: -80 });
   };
 
   return (
@@ -152,7 +161,11 @@ export const Hero: React.FC<HeroProps> = ({
 
       {/* HERO FOREGROUND CONTENT (with gentle scroll parallax) */}
       <motion.div
-        style={prefersReduced ? undefined : { y: contentY, opacity: contentOpacity }}
+        style={
+          prefersReduced
+            ? undefined
+            : { y: contentY, opacity: contentOpacity, scale: contentScale }
+        }
         className="relative z-10 mx-auto flex w-full max-w-[900px] flex-col items-center will-change-transform"
       >
         {/* Eyebrow Pill (typography & animation only; pill styling/layout untouched) */}
@@ -167,106 +180,89 @@ export const Hero: React.FC<HeroProps> = ({
             pulseDot={!prefersReduced}
             className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[rgba(255,255,255,0.80)]"
           >
-            WEB · MOBILE · AI ENGINEERING
+            BUILT WITH HONESTY · OWNED BY YOU
           </GlassPill>
         </motion.div>
 
-        {/* Headline: Plus Jakarta Sans 700 (-0.03em, 1.05, clamp(38px,5.6vw,76px)) + Instrument Serif italic 400 (1.1em) shimmer */}
+        {/* Headline: wraps cleanly into 2 balanced lines on desktop and 3 on mobile */}
         <h1
-          className="font-sans max-w-[900px] text-[clamp(38px,5.6vw,76px)] font-bold leading-[1.05] tracking-[-0.03em] text-white"
+          className="font-sans max-w-[900px] md:max-w-[980px] text-[clamp(38px,5.6vw,76px)] font-bold leading-[1.05] tracking-[-0.03em] text-white"
           style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.45)' }}
         >
-          <span className="block text-white">
-            {LINE_ONE_WORDS.map((word, idx) => (
-              <React.Fragment key={`l1-${word}-${idx}`}>
-                <motion.span
-                  initial={
-                    prefersReduced
-                      ? false
-                      : { opacity: 0, y: 24, filter: 'blur(8px)' }
-                  }
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{
-                    duration: prefersReduced ? 0 : 0.7,
-                    delay: prefersReduced ? 0 : idx * 0.08,
-                    ease: EASE_CINEMATIC,
-                  }}
-                  className="inline-block"
-                >
-                  {word}
-                </motion.span>
-                {idx < LINE_ONE_WORDS.length - 1 ? ' ' : ''}
-              </React.Fragment>
-            ))}
-          </span>{' '}
-          <span className="mt-1 sm:mt-1.5 block text-white">
-            {LINE_TWO_LEAD_WORDS.map((word, idx) => (
-              <React.Fragment key={`l2-${word}-${idx}`}>
-                <motion.span
-                  initial={
-                    prefersReduced
-                      ? false
-                      : { opacity: 0, y: 24, filter: 'blur(8px)' }
-                  }
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{
-                    duration: prefersReduced ? 0 : 0.7,
-                    delay: prefersReduced ? 0 : (LINE_ONE_WORDS.length + idx) * 0.08,
-                    ease: EASE_CINEMATIC,
-                  }}
-                  className="inline-block"
-                >
-                  {word}
-                </motion.span>{' '}
-              </React.Fragment>
-            ))}
-            <motion.span
-              initial={
-                prefersReduced
-                  ? false
-                  : { opacity: 0, y: 24, filter: 'blur(8px)' }
-              }
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{
-                duration: prefersReduced ? 0 : 0.7,
-                delay: prefersReduced
-                  ? 0
-                  : (LINE_ONE_WORDS.length + LINE_TWO_LEAD_WORDS.length) * 0.08 + 0.3,
-                ease: EASE_CINEMATIC,
-              }}
-              className="inline-block"
-            >
+          {HEADLINE_LEAD_WORDS.map((word, idx) => (
+            <React.Fragment key={`hl-${word}-${idx}`}>
               <motion.span
-                animate={
+                initial={
                   prefersReduced
-                    ? undefined
-                    : { backgroundPosition: ['200% 50%', '0% 50%'] }
+                    ? false
+                    : { opacity: 0, y: 24, filter: 'blur(8px)' }
                 }
-                transition={
-                  prefersReduced
-                    ? undefined
-                    : {
-                        duration: 4,
-                        delay: 1.7,
-                        repeat: Infinity,
-                        repeatDelay: 2.2,
-                        ease: 'easeInOut',
-                      }
-                }
-                className="inline-block font-serifItalic italic font-normal text-[1.1em] bg-clip-text text-transparent pr-1.5"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(90deg, #67E8F9 0%, #A5F3FC 50%, #E0F2FE 100%)',
-                  backgroundSize: '200% 100%',
-                  backgroundPosition: '50% 50%',
-                  textShadow:
-                    '0 0 36px rgba(103, 232, 249, 0.35), 0 2px 24px rgba(0, 0, 0, 0.45)',
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{
+                  duration: prefersReduced ? 0 : 0.7,
+                  delay: prefersReduced ? 0 : idx * 0.08,
+                  ease: EASE_CINEMATIC,
                 }}
+                className="inline-block"
               >
-                trust.
+                {word}
               </motion.span>
+              {idx === 3 ? (
+                <>
+                  {' '}
+                  <br className="hidden md:inline" />
+                </>
+              ) : (
+                ' '
+              )}
+            </React.Fragment>
+          ))}
+          <motion.span
+            initial={
+              prefersReduced
+                ? false
+                : { opacity: 0, y: 24, filter: 'blur(8px)' }
+            }
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{
+              duration: prefersReduced ? 0 : 0.7,
+              delay: prefersReduced
+                ? 0
+                : HEADLINE_LEAD_WORDS.length * 0.08 + 0.3,
+              ease: EASE_CINEMATIC,
+            }}
+            className="inline-block"
+          >
+            <motion.span
+              animate={
+                prefersReduced
+                  ? undefined
+                  : { backgroundPosition: ['200% 50%', '0% 50%'] }
+              }
+              transition={
+                prefersReduced
+                  ? undefined
+                  : {
+                      duration: 4,
+                      delay: 1.7,
+                      repeat: Infinity,
+                      repeatDelay: 2.2,
+                      ease: 'easeInOut',
+                    }
+              }
+              className="inline-block font-serifItalic italic font-normal text-[1.1em] bg-clip-text text-transparent pr-1.5"
+              style={{
+                backgroundImage:
+                  'linear-gradient(90deg, #67E8F9 0%, #A5F3FC 50%, #E0F2FE 100%)',
+                backgroundSize: '200% 100%',
+                backgroundPosition: '50% 50%',
+                textShadow:
+                  '0 0 36px rgba(103, 232, 249, 0.35), 0 2px 24px rgba(0, 0, 0, 0.45)',
+              }}
+            >
+              trust.
             </motion.span>
-          </span>
+          </motion.span>
         </h1>
 
         {/* Subtext: Plus Jakarta Sans 400, 18px, line-height 1.65, letter-spacing 0, rgba(255,255,255,.72) */}
@@ -307,12 +303,12 @@ export const Hero: React.FC<HeroProps> = ({
             variant="glass"
             onClick={() =>
               void trackConversionEvent('cta_click', {
-                cta_label: 'Explore Our Work',
+                cta_label: "See What We've Built",
                 cta_location: 'hero_secondary',
               })
             }
           >
-            <span>Explore Our Work</span>
+            <span>See What We&apos;ve Built</span>
           </MagneticButton>
         </motion.div>
 
@@ -342,27 +338,32 @@ export const Hero: React.FC<HeroProps> = ({
           })}
         </motion.div>
 
-        {/* Minimal Mouse + Animated Thin Gold Line Indicator */}
-        <motion.button
-          type="button"
-          onClick={handleScrollClick}
-          initial={prefersReduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: prefersReduced ? 0 : 0.95 }}
-          aria-label="Scroll to next section"
-          className="mt-10 sm:mt-12 inline-flex flex-col items-center gap-2 text-[#F5F1E8]/60 hover:text-[#E8C27A] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C27A] rounded-full p-1.5"
+        {/* Minimal Mouse + Animated Thin Gold Line Indicator (fades out after first 100px of scroll) */}
+        <motion.div
+          style={prefersReduced ? undefined : { opacity: indicatorScrollOpacity }}
+          className="mt-10 sm:mt-12"
         >
-          <Mouse className="w-4 h-4" aria-hidden="true" />
-          <span className="relative h-7 w-px overflow-hidden bg-white/15" aria-hidden="true">
-            {!prefersReduced && (
-              <motion.span
-                animate={{ y: [-10, 28] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="block h-3.5 w-px bg-gradient-to-b from-transparent via-[#E8C27A] to-transparent"
-              />
-            )}
-          </span>
-        </motion.button>
+          <motion.button
+            type="button"
+            onClick={handleScrollClick}
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: prefersReduced ? 0 : 0.95 }}
+            aria-label="Scroll to next section"
+            className="inline-flex flex-col items-center gap-2 text-[#F5F1E8]/60 hover:text-[#E8C27A] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C27A] rounded-full p-1.5"
+          >
+            <Mouse className="w-4 h-4" aria-hidden="true" />
+            <span className="relative h-7 w-px overflow-hidden bg-white/15" aria-hidden="true">
+              {!prefersReduced && (
+                <motion.span
+                  animate={{ y: [-10, 28] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="block h-3.5 w-px bg-gradient-to-b from-transparent via-[#E8C27A] to-transparent"
+                />
+              )}
+            </span>
+          </motion.button>
+        </motion.div>
       </motion.div>
 
       {/* Smooth bottom fade into #07080d edge */}
