@@ -24,7 +24,7 @@ describe('SXO Master Implementation: CRO, Funnel, Accessibility & Experiment Fra
     window.localStorage.clear();
   });
 
-  it('renders clear above-the-fold primary CTA, secondary discovery CTA, and AI CTA on HomePage', () => {
+  it('renders clear above-the-fold primary CTA, secondary portfolio CTA, and floating Yazhven AI assistant on HomePage', () => {
     render(
       <AIEngineProvider>
         <MemoryRouter>
@@ -33,12 +33,14 @@ describe('SXO Master Implementation: CRO, Funnel, Accessibility & Experiment Fra
       </AIEngineProvider>,
     );
 
-    const startLinks = screen.getAllByRole('link', { name: /Start a Project/i });
+    const consultLinks = screen.getAllByRole('link', { name: /Get Free Consultation/i });
     expect(
-      startLinks.some((el) => el.getAttribute('href') === '/contact?source=hero&mode=quotation'),
+      consultLinks.some((el) => el.getAttribute('href') === '/contact?source=hero&mode=consultation'),
     ).toBe(true);
-    expect(screen.getByRole('link', { name: /Explore Services/i })).toHaveAttribute('href', '/services');
-    expect(screen.getByRole('button', { name: /Ask AI/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explore Our Work/i })).toHaveAttribute('href', '/work');
+    expect(
+      screen.getByRole('button', { name: /Open Yazhven AI Assistant/i }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Book Consultation/i })).toHaveAttribute(
       'href',
       '/contact?mode=consultation',
@@ -116,7 +118,7 @@ describe('SXO Master Implementation: CRO, Funnel, Accessibility & Experiment Fra
       'contact-form-intro',
     ]);
     expect(getExperimentVariant('hero-primary-cta')).toBe('A');
-    expect(getExperimentCopy('hero-primary-cta').text).toBe('Start a Project');
+    expect(getExperimentCopy('hero-primary-cta').text).toBe('Get Free Consultation');
 
     const earlyEval = evaluateExperimentStatus(25, 4, 25, 9, 100);
     expect(earlyEval.sampleReady).toBe(false);

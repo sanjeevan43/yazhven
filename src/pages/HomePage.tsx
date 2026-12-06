@@ -44,7 +44,6 @@ import {
   webAppPackagesData,
   websitePackagesData,
 } from '../data/insightsAndFaq';
-import { useAIEngine } from '../features/ai/hooks/useAIEngine';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildWebPageSchema } from '../lib/seoSchema';
@@ -116,7 +115,6 @@ const FLOW_SECONDARY_ITEMS = [
 export const HomePage: React.FC = () => {
   const [pricingTab, setPricingTab] = useState<'website' | 'webapp' | 'addons'>('website');
 
-  const { isFloatingOpen, toggleFloating } = useAIEngine();
   const prefersReducedMotion = useReducedMotion();
   const heroPrimaryCta = getExperimentCopy('hero-primary-cta');
   const heroSubheadline = getExperimentCopy('hero-subheadline-focus');
@@ -128,16 +126,6 @@ export const HomePage: React.FC = () => {
     recordExperimentImpression('hero-primary-cta', heroPrimaryCta.variant);
     recordExperimentImpression('hero-subheadline-focus', heroSubheadline.variant);
   }, [heroPrimaryCta.variant, heroSubheadline.variant]);
-
-  const handleAskAI = () => {
-    void trackConversionEvent('cta_click', {
-      cta_label: 'Ask AI',
-      cta_location: 'hero',
-    });
-    if (!isFloatingOpen) {
-      toggleFloating();
-    }
-  };
 
   usePageMeta(
     'Yazhven Technologies | Software & AI Development Studio',
@@ -169,38 +157,53 @@ export const HomePage: React.FC = () => {
           className="hero-video-section relative z-10 overflow-hidden text-center"
           ariaLabel="Yazhven Technologies Hero"
         >
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(6,10,18,0.82)_0%,rgba(6,10,18,0.44)_56%,transparent_82%)] px-4 py-8 sm:px-10">
+          <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-2 sm:px-6">
+            {/* Small Service Category Label */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.48, ease: [0.16, 1, 0.36, 1] }}
+              className="mb-6 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] sm:tracking-[0.2em] text-slate-300 backdrop-blur-md"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#60CFFF]" />
+              <span>Web · Mobile · AI Engineering</span>
+            </motion.div>
+
+            {/* Large, Bold, Clean Agency Headline */}
             <motion.h1
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.36, 1] }}
-              className="font-display text-3xl sm:text-4xl md:text-[2.85rem] lg:text-[3.35rem] xl:text-[3.75rem] font-extrabold tracking-[-0.025em] leading-[1.12] lg:whitespace-nowrap [filter:drop-shadow(0_8px_28px_rgba(0,0,0,0.95))_drop-shadow(0_0_24px_rgba(56,189,248,0.25))]"
+              transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.36, 1] }}
+              className="font-display flex flex-col items-center text-center tracking-[-0.03em]"
             >
-              <span className="bg-gradient-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+              <span className="text-[1.65rem] sm:text-4xl md:text-[2.6rem] lg:text-[3rem] font-medium leading-[1.2] text-slate-200 [text-shadow:0_2px_18px_rgba(6,8,14,0.85)]">
                 We build not a website —{' '}
               </span>
-              <span className="bg-gradient-to-r from-[#67E8F9] via-[#38BDF8] to-[#C084FC] bg-clip-text text-transparent">
-                we build trust.
+              <span className="mt-1 text-4xl sm:text-5xl md:text-[3.75rem] lg:text-[4.5rem] font-extrabold leading-[1.06] text-white [text-shadow:0_4px_24px_rgba(6,8,14,0.9)]">
+                we build{' '}
+                <span className="text-[#60CFFF]">trust.</span>
               </span>
             </motion.h1>
 
+            {/* Concise Business-Focused Description */}
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.36, 1] }}
-              className="mt-4 max-w-2xl text-sm sm:text-base md:text-[1.0625rem] font-medium tracking-wide leading-relaxed text-[#E2E8F0] [text-shadow:0_2px_18px_rgba(0,0,0,0.95),0_0_24px_rgba(6,10,18,0.9)]"
+              transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.36, 1] }}
+              className="mt-5 max-w-xl text-sm sm:text-base md:text-[1.0625rem] font-normal leading-relaxed text-slate-300 [text-shadow:0_2px_14px_rgba(6,8,14,0.9)]"
             >
               {heroSubheadline.text}
             </motion.p>
 
+            {/* Focused Primary & Secondary Agency CTAs */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.36, 1] }}
-              className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3"
+              className="mt-8 flex w-full max-w-md sm:max-w-none flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5"
             >
               <Link
-                to="/contact?source=hero&mode=quotation"
+                to="/contact?source=hero&mode=consultation"
                 onClick={() =>
                   void trackConversionEvent('cta_click', {
                     cta_label: heroPrimaryCta.text,
@@ -208,32 +211,23 @@ export const HomePage: React.FC = () => {
                     experiment_variant: heroPrimaryCta.variant,
                   })
                 }
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#38BDF8] px-7 py-3 text-sm sm:text-base font-bold tracking-tight text-[#0F172A] shadow-[0_10px_30px_rgba(56,189,248,0.35)] transition-all duration-200 hover:bg-white hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#7F00FF] px-7 py-3.5 text-sm sm:text-base font-semibold tracking-tight text-white shadow-[0_10px_28px_rgba(127,0,255,0.28)] transition-all duration-200 hover:bg-[#6D00DC] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(127,0,255,0.38)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60CFFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07090F]"
               >
                 <span>{heroPrimaryCta.text}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/services"
+                to="/work"
                 onClick={() =>
                   void trackConversionEvent('cta_click', {
-                    cta_label: 'Explore Services',
+                    cta_label: 'Explore Our Work',
                     cta_location: 'hero_secondary',
                   })
                 }
-                className="inline-flex items-center justify-center rounded-full border border-white/30 bg-[#0F172A]/65 backdrop-blur-sm px-6 py-3 text-sm sm:text-base font-semibold tracking-tight text-white transition-all duration-200 hover:border-[#38BDF8] hover:text-[#38BDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.05] backdrop-blur-md px-7 py-3.5 text-sm sm:text-base font-semibold tracking-tight text-white transition-all duration-200 hover:border-[#60CFFF]/70 hover:bg-white/[0.1] hover:text-[#60CFFF] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60CFFF]"
               >
-                Explore Services
+                Explore Our Work
               </Link>
-              <motion.button
-                type="button"
-                onClick={handleAskAI}
-                whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-                className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm sm:text-base font-semibold tracking-tight text-[#1E1B4B] shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all duration-200 hover:bg-gradient-to-r hover:from-[#38BDF8] hover:to-[#7C3AED] hover:text-white hover:shadow-[0_12px_32px_rgba(56,189,248,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B4B] cursor-pointer"
-              >
-                Ask AI
-              </motion.button>
             </motion.div>
           </div>
         </HeroScrollStage>

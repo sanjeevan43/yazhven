@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   AnimatePresence,
   motion,
@@ -7,7 +9,7 @@ import {
   useTransform,
   type Variants,
 } from 'framer-motion';
-import { ArrowUp, ChevronDown } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const EDITORIAL_EASE = [0.16, 1, 0.36, 1] as const;
@@ -249,16 +251,36 @@ export const HeroScrollStage: React.FC<{
 }> = ({ children, scrollTargetId = 'expertise', className = '', ariaLabel }) => {
   const prefersReduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const smooth = useSpring(scrollYProgress, SPRING_SMOOTH);
-  const contentY = useTransform(smooth, [0, 1], [0, -64]);
-  const contentScale = useTransform(smooth, [0, 0.9], [1, 0.94]);
-  const contentOpacity = useTransform(smooth, [0, 0.78], [1, 0]);
-  const cueOpacity = useTransform(smooth, [0, 0.16], [1, 0]);
-  const cueY = useTransform(smooth, [0, 0.16], [0, 14]);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      prefersReduced ||
+      import.meta.env.MODE === 'test' ||
+      !sectionRef.current ||
+      !innerRef.current
+    ) {
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.to(innerRef.current, {
+        y: -48,
+        opacity: 0.12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReduced]);
 
   const handleExploreClick = () => {
     const target = document.getElementById(scrollTargetId);
@@ -269,37 +291,31 @@ export const HeroScrollStage: React.FC<{
 
   return (
     <section ref={sectionRef} className={className} aria-label={ariaLabel}>
-      {prefersReduced ? (
-        children
-      ) : (
-        <motion.div
-          style={{ y: contentY, scale: contentScale, opacity: contentOpacity }}
-          className="w-full will-change-transform"
-        >
-          {children}
-        </motion.div>
-      )}
+      <div ref={innerRef} className="w-full will-change-transform">
+        {children}
+      </div>
 
-      {/* Interactive Scroll-Down Cue */}
+      {/* Minimal Vertical Scroll Indicator */}
       {!prefersReduced && (
         <motion.button
           type="button"
           onClick={handleExploreClick}
-          style={{ opacity: cueOpacity, y: cueY }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }}
           aria-label="Scroll to explore website sections"
-          className="mt-10 sm:mt-14 inline-flex flex-col items-center gap-2 text-slate-200/90 hover:text-[#38BDF8] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-full px-3 py-1.5"
+          className="mt-10 sm:mt-14 inline-flex flex-col items-center gap-2.5 text-slate-400 hover:text-[#60CFFF] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60CFFF] rounded-full px-3 py-1"
         >
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em]">
-            Scroll to explore
+          <span className="text-[10px] font-mono font-medium uppercase tracking-[0.28em]">
+            Scroll
           </span>
-          <span className="relative flex h-8 w-5 items-start justify-center rounded-full border border-white/35 p-1 backdrop-blur-xs">
+          <span className="relative h-8 w-px overflow-hidden bg-white/15">
             <motion.span
-              animate={{ y: [0, 10, 0], opacity: [1, 0.35, 1] }}
-              transition={{ duration: 1.7, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]"
+              animate={{ y: [-12, 32] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="block h-3.5 w-px bg-gradient-to-b from-transparent via-[#60CFFF] to-transparent"
             />
           </span>
-          <ChevronDown className="w-3.5 h-3.5 opacity-75" />
         </motion.button>
       )}
     </section>

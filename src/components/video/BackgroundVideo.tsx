@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useViewportProfile } from '../../hooks/useViewportProfile';
 
@@ -34,6 +36,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const ambientCanvasRef = useRef<HTMLCanvasElement>(null);
+  const parallaxLayerRef = useRef<HTMLDivElement>(null);
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [palette, setPalette] = useState<DynamicPalette>(DEFAULT_PALETTE);
@@ -92,6 +95,37 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
 
     attemptPlay();
   }, [resolvedSrc]);
+
+  // Subtle background parallax powered by GSAP ScrollTrigger (skipped on reduced-motion & tests)
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      prefersReducedMotion ||
+      import.meta.env.MODE === 'test' ||
+      !parallaxLayerRef.current
+    ) {
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+    const layer = parallaxLayerRef.current;
+    const tween = gsap.to(layer, {
+      yPercent: -6,
+      scale: 1.04,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: '+=900',
+        scrub: 0.7,
+      },
+    });
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -205,50 +239,53 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
         }}
       />
 
-      {/* Live Upscaled Pixel-Sampled Ambient Canvas (fills portrait phone/tablet letterbox seamlessly) */}
-      <canvas
-        ref={ambientCanvasRef}
-        className={`absolute inset-0 w-full h-full object-cover scale-110 blur-3xl transition-opacity duration-500 ${isLoaded && !hasError ? 'opacity-70' : 'opacity-0'
+      {/* Live Upscaled Pixel-Sampled Ambient Canvas & Video Parallax Container */}
+      <div ref={parallaxLayerRef} className="absolute inset-0 will-change-transform">
+        <canvas
+          ref={ambientCanvasRef}
+          className={`absolute inset-0 w-full h-full object-cover scale-110 blur-3xl transition-opacity duration-500 ${
+            isLoaded && !hasError ? 'opacity-65' : 'opacity-0'
           }`}
-      />
-
-      {/* Primary 3D Logo Reveal Video with Device-Adaptive Resolution & Instant Autoplay */}
-      {!hasError && (
-        <video
-          ref={videoRef}
-          src={resolvedSrc}
-          poster={resolvedPoster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onLoadedMetadata={() => setIsLoaded(true)}
-          onLoadedData={() => setIsLoaded(true)}
-          onCanPlay={() => {
-            setIsLoaded(true);
-            const v = videoRef.current;
-            if (v && v.paused) {
-              v.muted = true;
-              void v.play().catch(() => { });
-            }
-          }}
-          onPlaying={() => setIsLoaded(true)}
-          onError={() => setHasError(true)}
-          className="absolute inset-0 w-full h-full opacity-100 object-cover object-center"
-          style={{
-            transform: `translateZ(0) scale(${viewport.tier === 'phone' && !viewport.isPortrait ? 1.04 : 1})`,
-          }}
         />
-      )}
 
-      {/* Obsidian Readability Scrim protecting Hero typography across all screen sizes */}
+        {/* Primary 3D Logo Reveal Video with Device-Adaptive Resolution & Instant Autoplay */}
+        {!hasError && (
+          <video
+            ref={videoRef}
+            src={resolvedSrc}
+            poster={resolvedPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onLoadedMetadata={() => setIsLoaded(true)}
+            onLoadedData={() => setIsLoaded(true)}
+            onCanPlay={() => {
+              setIsLoaded(true);
+              const v = videoRef.current;
+              if (v && v.paused) {
+                v.muted = true;
+                void v.play().catch(() => {});
+              }
+            }}
+            onPlaying={() => setIsLoaded(true)}
+            onError={() => setHasError(true)}
+            className="absolute inset-0 w-full h-full opacity-100 object-cover object-center"
+            style={{
+              transform: `translateZ(0) scale(${viewport.tier === 'phone' && !viewport.isPortrait ? 1.04 : 1})`,
+            }}
+          />
+        )}
+      </div>
+
+      {/* Cinematic Agency Dark Overlay + Subtle Electric Violet / Sky Blue Ambient Lighting */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: isCompactPortrait
-            ? `linear-gradient(180deg, rgba(${palette.baseRgb}, 0.5) 0%, rgba(${palette.baseRgb}, 0.16) 38%, rgba(${palette.baseRgb}, 0.72) 100%)`
-            : `linear-gradient(90deg, rgba(${palette.baseRgb}, 0.72) 0%, rgba(${palette.baseRgb}, 0.36) 42%, rgba(${palette.baseRgb}, 0.1) 75%, transparent 100%)`,
+            ? `linear-gradient(180deg, rgba(7, 9, 15, 0.72) 0%, rgba(7, 9, 15, 0.56) 46%, rgba(7, 9, 15, 0.86) 100%)`
+            : `radial-gradient(ellipse at 22% 24%, rgba(127, 0, 255, 0.16) 0%, transparent 48%), radial-gradient(ellipse at 78% 72%, rgba(96, 207, 255, 0.12) 0%, transparent 48%), linear-gradient(180deg, rgba(7, 9, 15, 0.68) 0%, rgba(7, 9, 15, 0.52) 52%, rgba(7, 9, 15, 0.82) 100%)`,
         }}
       />
 
@@ -256,7 +293,7 @@ export const BackgroundVideo: React.FC<BackgroundVideoProps> = ({
       <div
         className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
         style={{
-          background: 'linear-gradient(to top, #131126 0%, transparent 100%)',
+          background: 'linear-gradient(to top, #07090F 0%, transparent 100%)',
         }}
       />
 

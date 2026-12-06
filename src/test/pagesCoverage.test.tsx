@@ -104,9 +104,13 @@ describe('Complete 29-Page Website Content Structure', () => {
     ).toBeInTheDocument();
 
     const heroSection = screen.getByRole('region', { name: /Yazhven Technologies Hero/i });
-    const askAiBtn = screen.getByRole('button', { name: /^Ask AI$/i });
-    expect(heroSection).toContainElement(askAiBtn);
-    fireEvent.click(askAiBtn);
+    const consultCta = screen.getByRole('link', { name: /Get Free Consultation/i });
+    const workCta = screen.getByRole('link', { name: /Explore Our Work/i });
+    expect(heroSection).toContainElement(consultCta);
+    expect(heroSection).toContainElement(workCta);
+
+    const floatingAiBtn = screen.getByRole('button', { name: /Open Yazhven AI Assistant/i });
+    fireEvent.click(floatingAiBtn);
     expect(screen.getByText('Yazhven AI Studio')).toBeInTheDocument();
 
     expect(screen.queryByText(/3D Website Studio Pipeline/i)).not.toBeInTheDocument();

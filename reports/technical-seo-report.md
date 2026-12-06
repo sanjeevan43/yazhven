@@ -20,8 +20,8 @@ Generated from build artifacts for https://yazhven-f7ec8.web.app (69 indexable r
 - **Viewport & Language:** `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`, `<html lang="en-IN">`, `og:locale="en_IN"`.
 - **Hero LCP Asset Preloads (`/`):** Responsive WebP hero poster preloads with `fetchpriority="high"` (`hero-video-poster-mobile.webp`: 36.9 kB, `hero-video-poster.webp`: 87.5 kB).
 - **Hero Video Payloads:** Desktop (`yazhven-logo-reveal.mp4`: 1779.0 kB), Mobile (`yazhven-logo-reveal-mobile.mp4`: 792.9 kB).
-- **Core Stylesheet:** `dist/assets/index-DMM9CVo4.css` (63.2 kB).
-- **Largest JS Chunks (Route/Dynamic Split):** `webllm-vendor-PMFOZltv.js` (6013.8 kB), `framework-vendor-h-lahZ0g.js` (285.2 kB), `index-DMEsS_NC.js` (232.7 kB), `index.esm-DFNBM0Ey.js` (72.9 kB), `PricingPage-H4M6T7lz.js` (44.3 kB), `ClientPortalPage-BERu11yh.js` (31.1 kB).
+- **Core Stylesheet:** `dist/assets/index-CezJnWlr.css` (61.9 kB).
+- **Largest JS Chunks (Route/Dynamic Split):** `webllm-vendor-PMFOZltv.js` (6013.8 kB), `index-B0HFz2Gh.js` (345.7 kB), `framework-vendor-h-lahZ0g.js` (285.2 kB), `index.esm-DFNBM0Ey.js` (72.9 kB), `PricingPage-GVZkOj4l.js` (44.3 kB), `ClientPortalPage-CHBadzjB.js` (31.1 kB).
 - **Note on WebLLM Chunk:** `webllm-vendor` is code-split and dynamically imported only when a user opens/initializes the optional in-browser AI assistant.
 
 ## 4. Security, Transport & Secrets Validation
